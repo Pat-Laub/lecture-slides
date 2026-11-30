@@ -11,7 +11,7 @@ const VIEWPORTS = [
   { name: 'laptop-1440x900', width: 1440, height: 900 },
   { name: 'ipad-landscape-1194x834', width: 1194, height: 834 },
   { name: 'ipad-portrait-834x1194', width: 834, height: 1194 },
-  { name: 'phone-portrait-390x844', width: 390, height: 844 },
+  { name: 'phone-portrait-390x844', width: 390, height: 844, touch: true },
   { name: 'four-three-1024x768', width: 1024, height: 768 },
   { name: 'uhd-3840x2160', width: 3840, height: 2160 }
 ];
@@ -35,7 +35,9 @@ async function settle(page) {
 for (const viewport of VIEWPORTS) {
   test(`the stage fits ${viewport.name}`, async ({ browser }) => {
     const context = await browser.newContext({
-      viewport: { width: viewport.width, height: viewport.height }
+      viewport: { width: viewport.width, height: viewport.height },
+      hasTouch: !!viewport.touch,
+      isMobile: !!viewport.touch
     });
     const page = await context.newPage();
     await page.goto(DECK);
