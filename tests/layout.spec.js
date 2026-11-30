@@ -140,14 +140,16 @@ test('the stage is never scaled with CSS zoom', async ({ browser }) => {
 });
 
 // The fit calculation itself, without touching the window: a portrait phone
-// rotates the stage, everything wider does not.
-test('the fit calculation rotates only for a narrow portrait viewport', async ({ page }) => {
+// rotates the stage, everything wider does not, and a narrow desktop window
+// (no touch) never does.
+test('the fit calculation rotates only for a narrow portrait touch viewport', async ({ page }) => {
   await page.goto(DECK);
   await ready(page);
   const fits = await page.evaluate(() => {
     const stage = document.querySelector('[data-deck-stage]');
-    const at = (w, h) => stage.deckFitForViewport(w, h);
+    const at = (w, h) => stage.deckFitForViewport(w, h, true);
     return {
+      narrowDesktop: stage.deckFitForViewport(390, 844, false),
       laptop: at(1440, 900),
       ipadPortrait: at(834, 1194),
       phonePortrait: at(390, 844),
@@ -158,6 +160,7 @@ test('the fit calculation rotates only for a narrow portrait viewport', async ({
   expect(fits.ipadPortrait.rotate).toBe(false);   // wide enough to letterbox
   expect(fits.phonePortrait.rotate).toBe(true);
   expect(fits.phoneLandscape.rotate).toBe(false);
+  expect(fits.narrowDesktop.rotate).toBe(false);
   // The scale always shrinks the authored page, never magnifies it.
   for (const [name, fit] of Object.entries(fits)) {
     expect(fit.scale, name).toBeGreaterThan(0);
