@@ -28,6 +28,20 @@ test('a deep-linked slide is shown before the title artwork can flash', async ({
   await expect(page.locator('section.present#authored-canvas')).toBeVisible();
 });
 
+test('a section title is centred on its slide', async ({ page }) => {
+  await page.goto('stacked.html#/stack-2');
+  await ready(page);
+  const { above, below } = await page.evaluate(() => {
+    const frame = Reveal.getSlidesElement().getBoundingClientRect();
+    const slide = Reveal.getCurrentSlide();
+    return {
+      above: slide.firstElementChild.getBoundingClientRect().top - frame.top,
+      below: frame.bottom - slide.lastElementChild.getBoundingClientRect().bottom
+    };
+  });
+  expect(Math.abs(above - below)).toBeLessThan(10);
+});
+
 test('brushing the progress bar cannot jump to another slide', async ({ page }) => {
   await page.goto(DECK);
   await ready(page);
