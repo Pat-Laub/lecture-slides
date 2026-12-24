@@ -48,6 +48,12 @@ test("a section title's address is the section's name", async ({ page }) => {
   expect(await page.evaluate(() => Reveal.getCurrentSlide().id)).toBe('stack-2');
 });
 
+test("a section's classes are on its title slide", async ({ page }) => {
+  await page.goto('stacked.html#/stack-6');
+  await ready(page);
+  expect(await page.evaluate(() => Reveal.getCurrentSlide().classList.contains('marked'))).toBe(true);
+});
+
 test('a section title marked uncounted is left out of the slide count', async ({ page }) => {
   await page.goto('stacked.html');
   await ready(page);
