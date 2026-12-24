@@ -189,7 +189,7 @@ Row 7 of column 5. The overview grid is the only place the stage lays slides out
 
 Row 8 of column 5. The overview grid is the only place the stage lays slides out in two directions at once, so this deck exists to be measured there.
 
-# Stack 6 is a column {#stack-6}
+# Stack 6 is a column {#stack-6 data-visibility="uncounted"}
 
 A level-one heading opens a stack; the level-two slides beneath it become its vertical children. This is column 6.
 

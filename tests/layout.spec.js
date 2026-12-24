@@ -42,6 +42,16 @@ test('a section title is centred on its slide', async ({ page }) => {
   expect(Math.abs(above - below)).toBeLessThan(10);
 });
 
+test('a section title marked uncounted is left out of the slide count', async ({ page }) => {
+  await page.goto('stacked.html');
+  await ready(page);
+  const { slides, counted } = await page.evaluate(() => ({
+    slides: Reveal.getSlidesElement().querySelectorAll('section:not(.stack)').length,
+    counted: Reveal.getTotalSlides()
+  }));
+  expect(counted).toBe(slides - 1);
+});
+
 test('brushing the progress bar cannot jump to another slide', async ({ page }) => {
   await page.goto(DECK);
   await ready(page);
