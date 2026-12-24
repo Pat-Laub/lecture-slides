@@ -206,3 +206,5 @@ And this one.
 ## The last slide {#last-slide}
 
 There is nothing after this.
+
+![](fixture-logo.svg){.nostretch fig-align="center" width="10%"}

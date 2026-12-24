@@ -68,6 +68,21 @@ test('two half-width columns split the slide evenly at any window size', async (
   }
 });
 
+test('a figure is centred on its slide, stretched or not', async ({ page }) => {
+  for (const id of ['lone-figure', 'last-slide']) {
+    await page.goto(DECK + '#/' + id);
+    await ready(page);
+    const image = page.locator(`#${id} img`);
+    await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    const offset = await image.evaluate(img => {
+      const box = img.getBoundingClientRect();
+      const slide = img.closest('section').getBoundingClientRect();
+      return box.left + box.width / 2 - slide.left - slide.width / 2;
+    });
+    expect(Math.abs(offset), id).toBeLessThan(2);
+  }
+});
+
 test('brushing the progress bar cannot jump to another slide', async ({ page }) => {
   await page.goto(DECK);
   await ready(page);
