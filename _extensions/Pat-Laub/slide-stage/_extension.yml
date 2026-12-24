@@ -32,11 +32,10 @@ contributes:
         - stage-chrome.lua
       theme:
         - slide-stage.scss
-      include-before-body:
-        - deck-stage-open.html
+      include-in-header:
+        - deck-stage.html
       include-after-body:
         - reveal-fixes.html
         - progress-pop.html
         - deck-thumbs.html
         - print-view.html
-        - deck-stage-close.html

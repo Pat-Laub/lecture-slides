@@ -47,7 +47,7 @@ format:
 The geometry is likewise `!default` throughout — `$deck-width`, `$deck-height`,
 `$content-left/top/right/bottom`, `$rail-width`, `$artwork-inset`. The stylesheet
 is the single source of truth: it publishes `--deck-width` / `--deck-height` on
-the stage element and `deck-stage-open.html` reads them back, so the CSS box and
+the stage element and `deck-stage.html` reads them back, so the CSS box and
 the fit transform cannot drift apart. `resized.qmd` is a fixture at 1920 x 1080
 that holds them together.
 
@@ -94,9 +94,8 @@ dialog.
 ```
 _extensions/Pat-Laub/slide-stage/
     _extension.yml          the revealjs format and its baseline config
-    deck-stage-open.html    the stage element, the fit transform, F to fullscreen
-    deck-stage-close.html   closes the two wrappers
-    reveal-fixes.html       five independent reveal.js patches
+    deck-stage.html         puts the stage round the deck: the fit transform, F to fullscreen
+    reveal-fixes.html       independent reveal.js patches, and Z to zoom
     deck-thumbs.html        the overview grid, from baked slide images
     slide-stage.scss        authoring geometry and structure, no branding
 fixture-theme.scss          a plain theme layer, used by index.qmd
@@ -105,6 +104,16 @@ bare.qmd                    the same stage with no theme layer at all
 resized.qmd                 the same stage at a different authored size
 tests/                      Playwright, cross-browser
 ```
+
+## Quarto 2
+
+The same decks render with Quarto 1 and with Quarto 2 (`q2`, tested on 2.0.55),
+and the tests run on both. A deck meant for both has to allow for `q2`:
+
+- reading `a.` and `i.` lists as plain paragraphs
+- ignoring `output-ext`, so a deck is always `name.html`
+- refusing revealjs format extensions in its live preview; use
+  `q2 preview --static`
 
 ## The overview grid
 
@@ -153,6 +162,8 @@ npm install         # first time
 npx playwright install chromium firefox webkit
 npm run render      # quarto render, into docs/
 npm test            # chromium, firefox, webkit
+npm run render:q2   # the same decks from Quarto 2, into build/q2/
+npm run test:q2     # the same tests, on those
 ```
 
 Playwright's output goes to `build/test-results` (`scripts/buildpaths.js`;
