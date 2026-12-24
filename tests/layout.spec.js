@@ -54,6 +54,13 @@ test("a section's classes are on its title slide", async ({ page }) => {
   expect(await page.evaluate(() => Reveal.getCurrentSlide().classList.contains('marked'))).toBe(true);
 });
 
+test('only slides are marked as slides, not the sections that hold them', async ({ page }) => {
+  await page.goto('stacked.html');
+  await ready(page);
+  await expect(page.locator('section.slide').first()).toBeAttached();
+  await expect(page.locator('section.slide:has(> section)')).toHaveCount(0);
+});
+
 test('a section title marked uncounted is left out of the slide count', async ({ page }) => {
   await page.goto('stacked.html');
   await ready(page);
