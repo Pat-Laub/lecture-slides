@@ -480,6 +480,9 @@ html:not(.reveal-print) .reveal .slides section:not(.stack) > .footer {
   }
 }
 
+// Quarto 2's size for a footnote.
+.reveal .slide aside { font-size: 0.6em; }
+
 // Columns side by side with nothing between them. Quarto 1 makes them inline
 // blocks, and Quarto 2 puts a gap between them that changes with the window.
 .reveal .slides section.slide .columns {
