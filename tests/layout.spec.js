@@ -52,6 +52,22 @@ test('a section title marked uncounted is left out of the slide count', async ({
   expect(counted).toBe(slides - 1);
 });
 
+test('two half-width columns split the slide evenly at any window size', async ({ page }) => {
+  for (const width of [800, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(DECK + '#/two-columns');
+    await ready(page);
+    const shares = await page.evaluate(() => {
+      const slide = Reveal.getCurrentSlide().getBoundingClientRect();
+      return [...Reveal.getCurrentSlide().querySelectorAll('.column')].map(column => {
+        const box = column.getBoundingClientRect();
+        return [(box.left - slide.left) / slide.width, box.width / slide.width].map(x => x.toFixed(2));
+      });
+    });
+    expect(shares).toEqual([['0.00', '0.50'], ['0.50', '0.50']]);
+  }
+});
+
 test('brushing the progress bar cannot jump to another slide', async ({ page }) => {
   await page.goto(DECK);
   await ready(page);
