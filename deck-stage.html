@@ -14,10 +14,15 @@ document.addEventListener('load', function build() {
   var stage = shell.firstElementChild;
   deck.before(shell);
   // Quarto 1's classes for a slide, which the stylesheets select on, and for a
-  // section's title slide, which reveal.js centres.
+  // section's title slide, which reveal.js centres. Quarto 2 leaves that slide's
+  // data attributes on the heading.
   deck.querySelectorAll('.slides section').forEach(function (slide) {
+    var title = slide.querySelector(':scope > h1');
     slide.classList.add('slide');
-    if (slide.querySelector(':scope > h1')) slide.classList.add('center');
+    if (title) {
+      slide.classList.add('center');
+      Object.assign(slide.dataset, title.dataset);
+    }
   });
 
   // The title artwork belongs to the first slide only. Reveal is not up yet, so
