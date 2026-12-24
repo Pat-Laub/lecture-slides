@@ -480,6 +480,20 @@ html:not(.reveal-print) .reveal .slides section:not(.stack) > .footer {
   }
 }
 
+// Columns side by side with nothing between them. Quarto 1 makes them inline
+// blocks, and Quarto 2 puts a gap between them that changes with the window.
+.reveal .slides .slide .columns {
+  display: flex;
+  gap: 0;
+  margin: 0;
+}
+.reveal .slides .column {
+  flex: initial;
+  width: 50%;
+  min-width: 0;
+  overflow: visible;
+}
+
 // Keep unordered-list bullets inside the same transformed box as their text.
 // Native `::marker` glyphs are painted outside the list item; WebKit in
 // particular rounds that outside position in screen pixels, so browser zoom
