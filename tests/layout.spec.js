@@ -42,6 +42,12 @@ test('a section title is centred on its slide', async ({ page }) => {
   expect(Math.abs(above - below)).toBeLessThan(10);
 });
 
+test("a section title's address is the section's name", async ({ page }) => {
+  await page.goto('stacked.html#/stack-2');
+  await ready(page);
+  expect(await page.evaluate(() => Reveal.getCurrentSlide().id)).toBe('stack-2');
+});
+
 test('a section title marked uncounted is left out of the slide count', async ({ page }) => {
   await page.goto('stacked.html');
   await ready(page);
