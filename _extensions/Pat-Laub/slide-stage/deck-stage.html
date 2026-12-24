@@ -13,9 +13,11 @@ document.addEventListener('load', function build() {
   shell.innerHTML = '<div class="deck-stage" data-deck-stage></div>';
   var stage = shell.firstElementChild;
   deck.before(shell);
-  // Quarto 1's class for a slide, which the stylesheets select on.
+  // Quarto 1's classes for a slide, which the stylesheets select on, and for a
+  // section's title slide, which reveal.js centres.
   deck.querySelectorAll('.slides section').forEach(function (slide) {
     slide.classList.add('slide');
+    if (slide.querySelector(':scope > h1')) slide.classList.add('center');
   });
 
   // The title artwork belongs to the first slide only. Reveal is not up yet, so
