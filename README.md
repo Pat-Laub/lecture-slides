@@ -114,6 +114,8 @@ and the tests run on both. A deck meant for both has to allow for `q2`:
 - ignoring `output-ext`, so a deck is always `name.html`
 - refusing revealjs format extensions in its live preview; use
   `q2 preview --static`
+- ranking a `theme` in `_quarto.yml` below the stage's, so one there sets the
+  stage's variables without `!default`
 
 ## The overview grid
 
