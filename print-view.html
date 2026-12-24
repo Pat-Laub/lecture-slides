@@ -145,12 +145,9 @@
       if (!e.uncounted) past++;
     });
   }
-  // Quarto's per-slide footers are missing from Reveal's print view: in live
-  // mode the support plugin clones the current slide's .footer up to the
-  // viewport on each slide change, but skips that when printing. Copy each
-  // slide's own footer, or the deck's default one (honouring
-  // data-footer="false"), into its page; the stylesheet places it there as it
-  // does on the live stage.
+  // Reveal's print view leaves footers out. Copy each slide's own footer, or
+  // the deck's default one (honouring data-footer="false"), into its page; the
+  // stylesheet places it there as it does on the live stage.
   function placeFooters() {
     var defaultFooter = document.querySelector('.footer-default');
     document.querySelectorAll('.pdf-page').forEach(function (page) {
