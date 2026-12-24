@@ -18,7 +18,7 @@ async function open(page, path) {
 }
 
 test('the controls start hidden and keys do not bring them up', async ({ page }) => {
-  const { arrows, corner } = await open(page, '/docs/auto-hide.slides.html');
+  const { arrows, corner } = await open(page, 'auto-hide.html');
   expect(await hidden(arrows)).toBe(true);
   expect(await hidden(corner)).toBe(true);
 
@@ -29,7 +29,7 @@ test('the controls start hidden and keys do not bring them up', async ({ page })
 });
 
 test('moving the mouse shows them, and they go again when it rests', async ({ page }) => {
-  const { arrows, corner } = await open(page, '/docs/auto-hide.slides.html');
+  const { arrows, corner } = await open(page, 'auto-hide.html');
   const { width, height } = page.viewportSize();
   await page.mouse.move(width / 2, height / 2);
   await page.mouse.move(width / 2 + 40, height / 2 + 40);
@@ -41,7 +41,7 @@ test('moving the mouse shows them, and they go again when it rests', async ({ pa
 });
 
 test('they stay up while the mouse rests on them', async ({ page }) => {
-  const { corner } = await open(page, '/docs/auto-hide.slides.html');
+  const { corner } = await open(page, 'auto-hide.html');
   const { width, height } = page.viewportSize();
   await page.mouse.move(width / 2, height / 2);
   await expect.poll(() => hidden(corner)).toBe(false);
@@ -52,7 +52,7 @@ test('they stay up while the mouse rests on them', async ({ page }) => {
 });
 
 test('a deck that does not opt in keeps its controls on show', async ({ page }) => {
-  const { arrows, corner } = await open(page, '/docs/bare.slides.html');
+  const { arrows, corner } = await open(page, 'bare.html');
   expect(await hidden(arrows)).toBe(false);
   expect(await hidden(corner)).toBe(false);
 });
@@ -62,7 +62,7 @@ test.describe('on a touch screen', () => {
   test.skip(({ browserName }) => browserName === 'firefox', 'Firefox has no mobile emulation');
 
   test('there is no mouse to wake them, so they stay on show', async ({ page }) => {
-    const { arrows, corner } = await open(page, '/docs/auto-hide.slides.html');
+    const { arrows, corner } = await open(page, 'auto-hide.html');
     await page.waitForTimeout(3000);
     expect(await hidden(arrows)).toBe(false);
     expect(await hidden(corner)).toBe(false);

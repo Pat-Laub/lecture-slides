@@ -11,7 +11,7 @@ function slideUnit() {
   return (stage.width / 3744) * new DOMMatrix(style.transform).a * scale;
 }
 
-async function openOverview(page, viewport, deck = '/docs/index.slides.html') {
+async function openOverview(page, viewport, deck = 'index.html') {
   await page.setViewportSize(viewport);
   await page.goto(deck);
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
@@ -26,7 +26,7 @@ async function openOverview(page, viewport, deck = '/docs/index.slides.html') {
 test.describe('slide overview', () => {
   test('a stretched figure keeps its size in overview', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/docs/index.slides.html#/lone-figure');
+    await page.goto('index.html#/lone-figure');
     await page.waitForFunction(() => window.Reveal && Reveal.isReady());
     const figure = page.locator('#lone-figure img.r-stretch');
     await expect.poll(() => figure.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
@@ -87,7 +87,7 @@ test.describe('slide overview', () => {
   // on both axes. Measured on a deck with stacks, the only layout that puts
   // cards next to one another in both directions.
   test('cards keep an even gutter on both axes', async ({ page }) => {
-    await openOverview(page, { width: 1440, height: 900 }, '/docs/stacked.slides.html');
+    await openOverview(page, { width: 1440, height: 900 }, 'stacked.html');
     const cards = await page.locator('.reveal.overview .slides section:not(.stack)').evaluateAll(slides =>
       slides.filter(slide => slide.getBoundingClientRect().width > 0).map(slide => {
         const section = slide.getBoundingClientRect();
@@ -256,7 +256,7 @@ const CARD = `slide => {
 
 test('every overview preview matches the full view of its slide', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/docs/index.slides.html');
+  await page.goto('index.html');
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
 
   await page.evaluate(() => Reveal.toggleOverview(true));
@@ -324,7 +324,7 @@ test('every overview preview matches the full view of its slide', async ({ page 
 // the spare room grows and pushes it off the card.
 test('content pinned to the bottom of the frame keeps its place on the card', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/docs/index.slides.html#/what-this-is');
+  await page.goto('index.html#/what-this-is');
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
   await page.addStyleTag({ content: `
     #what-this-is { display: flex !important; flex-direction: column; }
@@ -360,7 +360,7 @@ test('content pinned to the bottom of the frame keeps its place on the card', as
 // in the middle of the overview grid where a preview should be.
 test('overview shows every slide, including uncounted ones', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/docs/index.slides.html#/build-one');
+  await page.goto('index.html#/build-one');
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
   await page.evaluate(() => Reveal.toggleOverview(true));
   await page.waitForFunction(() => Reveal.isOverview());

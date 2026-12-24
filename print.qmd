@@ -16,3 +16,7 @@ The printed page carries this footer rather than the deck's.
 ::: footer
 This slide's own footer.
 :::
+
+## A slide with no footer {#print-no-footer data-footer="false"}
+
+Not even the deck's.

@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const BARE = '/docs/bare.slides.html';
+const BARE = 'bare.html';
 
 // WebKit allows a line break between an inline formula and the punctuation
 // after it, Chromium does not, so a formula that ends flush with the measure

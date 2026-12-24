@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const DECK = '/docs/index.slides.html';
+const DECK = 'index.html';
 
 // Geometry regressions do not fail assertions -- a deck that letterboxes
 // wrongly, loses its rail, or scales its type against its boxes still reports

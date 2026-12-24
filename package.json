@@ -3,7 +3,9 @@
   "private": true,
   "scripts": {
     "render": "quarto render",
+    "render:q2": "q2 render --output-dir build/q2",
     "test": "playwright test",
+    "test:q2": "DECKS=build/q2 playwright test",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "test:ipad": "python3 scripts/ipad_test.py"

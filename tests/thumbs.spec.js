@@ -1,7 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const DOCS = path.join(__dirname, '..', 'docs');
 
 // A 1x1 JPEG. The panel is being measured, not the pictures: what matters is
 // that each card is a real decodable image at the deck's own aspect ratio,
@@ -14,8 +13,8 @@ const PIXEL = Buffer.from(
 );
 
 /** Stand a `<deck>.thumbs/` directory of `count` placeholder cards. */
-function bake(deck, count) {
-  const dir = path.join(DOCS, deck.replace(/\.html$/, '') + '.thumbs');
+function bake(baseURL, deck, count) {
+  const dir = path.join(__dirname, '..', new URL(baseURL).pathname, deck + '.thumbs');
   fs.mkdirSync(dir, { recursive: true });
   for (let n = 1; n <= count; n++) {
     fs.writeFileSync(path.join(dir, String(n).padStart(3, '0') + '.jpg'), PIXEL);
@@ -44,20 +43,20 @@ async function ready(page, deck) {
 test.describe('thumbnail overview', () => {
   let shape;
 
-  test.beforeAll(async ({ browser }) => {
+  test.beforeAll(async ({ browser }, { project: { use: { baseURL } } }) => {
     // The fixture has to match the deck, so count its slides first.
-    const page = await browser.newPage();
-    await page.goto('http://127.0.0.1:4175/docs/stacked.slides.html');
+    const page = await browser.newPage({ baseURL });
+    await page.goto('stacked.html');
     await page.waitForFunction(() => window.Reveal && Reveal.isReady());
     shape = await page.evaluate(deckShape);
     await page.close();
-    bake('stacked.slides.html', shape.flat().length);
-    bake('resized.slides.html', 999);  // deliberately wrong, for the fallback
+    bake(baseURL, 'stacked', shape.flat().length);
+    bake(baseURL, 'resized', 999);  // deliberately wrong, for the fallback
   });
 
   for (const corner of ['stack-1', 'stack-6-slide-8']) {
     test(`the current card opens centred, even at the grid's edge (#${corner})`, async ({ page }) => {
-      await ready(page, '/docs/stacked.slides.html#/' + corner);
+      await ready(page, 'stacked.html#/' + corner);
       await page.click('.deck-launcher-overview');
       const off = await page.evaluate(() => {
         const panel = document.querySelector('.deck-thumbs').getBoundingClientRect();
@@ -71,14 +70,14 @@ test.describe('thumbnail overview', () => {
   }
 
   test('the grid button opens the baked panel, not reveal overview', async ({ page }) => {
-    await ready(page, '/docs/stacked.slides.html');
+    await ready(page, 'stacked.html');
     await page.click('.deck-launcher-overview');
     await expect(page.locator('.deck-thumbs')).toBeVisible();
     expect(await page.evaluate(() => Reveal.isOverview())).toBe(false);
   });
 
   test('every slide has a card, laid out as the deck s 2-D map', async ({ page }) => {
-    await ready(page, '/docs/stacked.slides.html');
+    await ready(page, 'stacked.html');
     await page.click('.deck-launcher-overview');
 
     const cards = await page.locator('.deck-thumbs .deck-thumb').evaluateAll(all =>
@@ -101,7 +100,7 @@ test.describe('thumbnail overview', () => {
   });
 
   test('no slide is rendered into the grid', async ({ page }) => {
-    await ready(page, '/docs/stacked.slides.html');
+    await ready(page, 'stacked.html');
     await page.click('.deck-launcher-overview');
     // The crash this replaces was reveal transforming every section at once.
     expect(await page.evaluate(() =>
@@ -109,7 +108,7 @@ test.describe('thumbnail overview', () => {
   });
 
   test('tapping a card goes to that slide and closes the grid', async ({ page }) => {
-    await ready(page, '/docs/stacked.slides.html');
+    await ready(page, 'stacked.html');
     await page.click('.deck-launcher-overview');
 
     const target = shape[2][1];  // third stack, second slide down
@@ -121,7 +120,7 @@ test.describe('thumbnail overview', () => {
   });
 
   test('the grid follows the keys, keeping the current card centred', async ({ page }) => {
-    await ready(page, '/docs/stacked.slides.html');
+    await ready(page, 'stacked.html');
     await page.evaluate(() => Reveal.slide(2, 1));
     await page.keyboard.press('o');
     for (const key of ['l', 'l', 'j', 'j', 'h', 'k']) {
@@ -136,7 +135,7 @@ test.describe('thumbnail overview', () => {
   });
 
   test('arrow and vim keys walk the grid as reveal s overview does', async ({ page }) => {
-    await ready(page, '/docs/stacked.slides.html');
+    await ready(page, 'stacked.html');
     await page.evaluate(() => Reveal.slide(2, 1));
     await page.keyboard.press('o');
     await expect(page.locator('.deck-thumbs')).toBeVisible();
@@ -160,7 +159,7 @@ test.describe('thumbnail overview', () => {
   });
 
   test('a deck with no thumbnails keeps reveal s own overview', async ({ page }) => {
-    await page.goto('/docs/index.slides.html');
+    await page.goto('index.html');
     await page.waitForFunction(() => window.Reveal && Reveal.isReady());
     await page.click('.deck-launcher-overview');
     await page.waitForFunction(() => Reveal.isOverview());
@@ -177,14 +176,14 @@ test.describe('thumbnail overview', () => {
         return fetch(url, init);
       };
     });
-    await ready(page, '/docs/stacked.slides.html');
+    await ready(page, 'stacked.html');
     expect(await page.evaluate(() => window.manifestCache)).toBe('no-cache');
   });
 
   test('thumbnails that do not match the deck are not shown', async ({ page }) => {
     // 999 pictures for a handful of slides: the directory is stale, so the
     // cards would point at the wrong slides. Fall back rather than mislead.
-    await page.goto('/docs/resized.slides.html');
+    await page.goto('resized.html');
     await page.waitForFunction(() => window.Reveal && Reveal.isReady());
     await page.click('.deck-launcher-overview');
     await page.waitForFunction(() => Reveal.isOverview());
@@ -195,7 +194,7 @@ test.describe('thumbnail overview', () => {
 test('a deck that does not ask for thumbnails never looks for them', async ({ page }) => {
   const asked = [];
   page.on('request', request => { if (request.url().includes('.thumbs/')) asked.push(request.url()); });
-  await page.goto('/docs/index.slides.html');
+  await page.goto('index.html');
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
   await page.click('.deck-launcher-overview');
   expect(await page.evaluate(() => Reveal.isOverview())).toBe(true);

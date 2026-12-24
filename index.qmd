@@ -153,9 +153,13 @@ whole page.
 
 ## Lettered parts {#lettered-parts}
 
-a. A question with parts
-b. Its second part
-c. Its third part
+```{=html}
+<ol type="a">
+<li>A question with parts</li>
+<li>Its second part</li>
+<li>Its third part</li>
+</ol>
+```
 
 ## Small print {#small-print}
 

@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 // Start just outside the heading: transparent previous slides used to become
 // the selection anchor, adding their text to what looked like a title selection.
 test('dragging beside a slide heading selects only that heading', async ({ page }) => {
-  await page.goto('/docs/index.slides.html#/wide-prose');
+  await page.goto('index.html#/wide-prose');
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
   const heading = page.locator('#wide-prose h2');
   const box = await heading.boundingBox();

@@ -5,8 +5,8 @@ const { test, expect } = require('@playwright/test');
 // units, and must come out unbranded -- that is the contract an unbranded
 // consumer (scribble) relies on.
 
-const BARE = '/docs/bare.slides.html';
-const THEMED = '/docs/index.slides.html';
+const BARE = 'bare.html';
+const THEMED = 'index.html';
 
 async function geometry(page) {
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
@@ -67,14 +67,14 @@ test('the themed deck does carry the branding', async ({ page }) => {
 });
 
 // The stylesheet is the single source of truth for the authored page: it
-// publishes --deck-width / --deck-height on the stage and deck-stage-open.html
+// publishes --deck-width / --deck-height on the stage and deck-stage.html
 // reads them back. Before that they were independent constants, so overriding
 // the SCSS moved the CSS box while the fit transform kept scaling the old
 // rectangle -- a deck that letterboxes wrongly with every assertion still green.
 test('overriding the authored size moves the box and the transform together', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
-  await page.goto('/docs/resized.slides.html');
+  await page.goto('resized.html');
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
 
   const measured = await page.evaluate(() => {
@@ -112,13 +112,8 @@ test('a slide footer is legible on the authored canvas', async ({ page }) => {
   await page.goto(BARE + '#/bare-footer');
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
 
-  // Quarto clones the slide's footer into `.reveal` alongside an empty default.
-  const fontSize = await page.evaluate(() => {
-    const footer = [...document.querySelectorAll('.reveal > .footer')]
-      .find(el => el.textContent.trim() && getComputedStyle(el).display !== 'none');
-    return footer ? parseFloat(getComputedStyle(footer).fontSize) : null;
-  });
-  expect(fontSize).not.toBeNull();
+  const fontSize = await page.evaluate(() => parseFloat(getComputedStyle(
+    document.querySelector('.reveal .present > .footer')).fontSize));
   const rootFontSize = await page.evaluate(
     () => parseFloat(getComputedStyle(document.querySelector('.reveal')).fontSize)
   );
@@ -127,9 +122,10 @@ test('a slide footer is legible on the authored canvas', async ({ page }) => {
   // Centred on the whole page, not on the inset frame Reveal itself occupies.
   const { footer, stage } = await page.evaluate(() => {
     const box = el => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right }; };
-    const el = [...document.querySelectorAll('.reveal > .footer')]
-      .find(e => e.textContent.trim() && getComputedStyle(e).display !== 'none');
-    return { footer: box(el), stage: box(document.querySelector('[data-deck-stage]')) };
+    return {
+      footer: box(document.querySelector('.reveal .present > .footer')),
+      stage: box(document.querySelector('[data-deck-stage]'))
+    };
   });
   expect((footer.left + footer.right) / 2).toBeCloseTo((stage.left + stage.right) / 2, 0);
   expect(footer.left).toBeGreaterThanOrEqual(stage.left - 1);
@@ -181,19 +177,28 @@ test('a slide footer sits inside its own card in overview', async ({ page }) => 
   expect(geometry.cardBottom - geometry.textBottom).toBeLessThan(geometry.cardWidth / 20);
 });
 
-// A deep link fires Quarto's footer clone on both `ready` and `slidechanged`.
-test('opening on a footed slide leaves one footer clone, cleared on leaving', async ({ page }) => {
+const footers = page => page.evaluate(() => [...document.querySelectorAll('.footer')]
+  .filter(el => el.textContent.trim() && el.checkVisibility({ visibilityProperty: true }))
+  .map(el => el.textContent.trim()));
+const go = (page, id) => page.evaluate(id =>
+  Reveal.slide(Reveal.getIndices(document.getElementById(id)).h), id);
+
+test('a slide footer shows on its own slide only', async ({ page }) => {
   await page.goto(BARE + '#/bare-footer');
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
-  const clones = () => page.evaluate(() =>
-    [...document.querySelectorAll('.reveal > .footer:not(.footer-default)')]
-      .map(el => el.textContent.trim()));
-  const go = id => page.evaluate(id =>
-    Reveal.slide(Reveal.getIndices(document.getElementById(id)).h), id);
+  expect(await footers(page)).toEqual(['Source: a reference given in passing, not part of the argument.']);
+  await go(page, 'bare-no-footer');
+  expect(await footers(page)).toEqual([]);
+  await go(page, 'bare-footer-2');
+  expect(await footers(page)).toEqual(['Source: a second reference.']);
+});
 
-  expect(await clones()).toHaveLength(1);
-  await go('bare-no-footer');
-  expect(await clones()).toEqual([]);
-  await go('bare-footer-2');
-  expect(await clones()).toEqual(['Source: a second reference.']);
+test('the deck footer gives way to a slide with its own, or with none', async ({ page }) => {
+  await page.goto('print.html#/print-own-footer');
+  await page.waitForFunction(() => window.Reveal && Reveal.isReady());
+  expect(await footers(page)).toEqual(['This slide’s own footer.']);
+  await go(page, 'print-coloured');
+  expect(await footers(page)).toEqual(['The deck’s footer']);
+  await go(page, 'print-no-footer');
+  expect(await footers(page)).toEqual([]);
 });

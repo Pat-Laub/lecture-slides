@@ -14,7 +14,6 @@ project:
 # Everything here is presentation taste the extension deliberately leaves alone.
 format:
   slide-stage-revealjs:
-    output-ext: "slides.html"
     search: false
     controls: true
     controls-tutorial: true

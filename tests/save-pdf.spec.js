@@ -8,10 +8,10 @@ test('Cmd/Ctrl+P prints the print view from a hidden frame', async ({ page }) =>
     window.printed = [];
     window.print = () => window.top.printed.push(location.search + ' ' + document.querySelectorAll('.pdf-page .deck-print-chrome').length);
   });
-  await page.goto('/docs/print.slides.html');
+  await page.goto('print.html');
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
   await page.keyboard.press('ControlOrMeta+p');
-  await expect.poll(() => page.evaluate(() => window.printed)).toEqual(['?print-pdf&pdfMaxPagesPerSlide=1&save-pdf 3']);
+  await expect.poll(() => page.evaluate(() => window.printed)).toEqual(['?print-pdf&pdfMaxPagesPerSlide=1&save-pdf 4']);
   await expect(page.locator('iframe.deck-print-frame')).toHaveCount(0);
   expect(await page.evaluate(() => Reveal.getIndices().h)).toBe(0);
 });
@@ -21,13 +21,13 @@ test('the print view opened for saving asks to print once its pages are ready', 
     window.printed = [];
     window.print = () => window.printed.push(document.querySelectorAll('.pdf-page .deck-print-chrome').length);
   });
-  await page.goto('/docs/print.slides.html?print-pdf&pdfMaxPagesPerSlide=1&save-pdf');
-  await expect.poll(() => page.evaluate(() => window.printed)).toEqual([3]);
+  await page.goto('print.html?print-pdf&pdfMaxPagesPerSlide=1&save-pdf');
+  await expect.poll(() => page.evaluate(() => window.printed)).toEqual([4]);
 });
 
 test('the plain print view does not ask to print', async ({ page }) => {
   await page.addInitScript(() => { window.printed = 0; window.print = () => window.printed++; });
-  await page.goto('/docs/print.slides.html?print-pdf');
+  await page.goto('print.html?print-pdf');
   await page.waitForFunction(() => document.querySelector('.pdf-page .deck-print-chrome'));
   await page.waitForTimeout(1000);
   expect(await page.evaluate(() => window.printed)).toBe(0);

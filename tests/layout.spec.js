@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const DECK = '/docs/index.slides.html';
+const DECK = 'index.html';
 
 async function ready(page) {
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
