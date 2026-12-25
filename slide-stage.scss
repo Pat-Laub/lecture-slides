@@ -480,13 +480,6 @@ html:not(.reveal-print) .reveal .slides section:not(.stack) > .footer {
   }
 }
 
-// Quarto 2's size and colour for a footnote, at Quarto 1's height.
-.reveal .slide aside {
-  font-size: 0.6em;
-  color: #6c757d;
-  ol { margin-bottom: 0; }
-}
-
 // A reference list, which Quarto 2 leaves without a style.
 .reveal .slides {
   .csl-bib-body { margin-left: 0; }
