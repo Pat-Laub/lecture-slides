@@ -391,6 +391,18 @@ test('lettered list markers are lettered and lower-case in every engine', async 
   await context.close();
 });
 
+// Quarto writes the labels of a tabset as an unordered list.
+test('tab labels have no bullets', async ({ page }) => {
+  await page.goto(DECK);
+  await ready(page);
+  const markers = await page.evaluate(() => {
+    const slide = document.querySelector('.reveal .slides section.present');
+    slide.innerHTML = '<div class="panel-tabset"><ul class="panel-tabset-tabby"><li><a href="#r">R</a></li></ul></div><ul><li>text</li></ul>';
+    return Array.from(slide.querySelectorAll('li')).map(li => getComputedStyle(li, '::before').content);
+  });
+  expect(markers).toEqual(['none', '"\u2022"']);
+});
+
 // The content frame stops short of the page's bottom edge, where a footer sits.
 // Text that runs into that band must still be drawn, not cut off by the frame.
 test('slide text stays visible down to the bottom edge of the page', async ({ page }) => {
