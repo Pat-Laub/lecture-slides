@@ -107,15 +107,13 @@ tests/                      Playwright, cross-browser
 
 ## Quarto 2
 
-The same decks render with Quarto 1 and with Quarto 2 (`q2`, tested on 2.0.55),
+The same decks render with Quarto 1 and with Quarto 2 (`q2`, tested on 2.0.56),
 and the tests run on both. A deck meant for both has to allow for `q2`:
 
 - reading `a.` and `i.` lists as plain paragraphs
 - ignoring `output-ext`, so a deck is always `name.html`
 - refusing revealjs format extensions in its live preview; use
   `q2 preview --static`
-- ranking a `theme` in `_quarto.yml` below the stage's, so one there sets the
-  stage's variables without `!default`
 
 ## The overview grid
 
