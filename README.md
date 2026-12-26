@@ -10,7 +10,7 @@ keeps layout and annotation coordinates identical on a laptop, a projector and
 an iPad. On a narrow portrait phone the outer stage rotates, while Reveal
 continues to see the same unrotated logical frame.
 
-CSS `zoom` is deliberately never used. It cancels out against the fit transform
+CSS `zoom` is deliberately never used to fit the stage. It cancels out against the fit transform
 on desktop, so every desktop test and screenshot looks right, but iOS scales the
 layout boxes without scaling the type with them and the deck renders full size
 with glyphs at a fraction of their authored size.
