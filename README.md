@@ -89,36 +89,12 @@ the browser's File → Print menu still prints the screen.
 `?print-pdf` in headless Chrome gets the same pages without asking for the
 dialog.
 
-## The reading page
+## Web pages
 
-A deck rendered to `html` as well keeps the sizes and page breaks chosen for the
-slides, which rarely suit a web page. Two files, for the `html` format, fix that
-without touching the slides:
-
-```yaml
-format:
-  html:
-    theme: _extensions/Pat-Laub/slide-stage/reading-page.scss
-    filters:
-      - at: post-quarto
-        path: _extensions/Pat-Laub/slide-stage/reading-page.lua
-```
-
-- Columns keep the slide's proportions while their content fits, go underneath
-  each other when it doesn't, and always stack on a phone.
-- A picture beside text is centred against it, and so is a column that starts
-  with a space (a `<br>`, or an empty `div` with a `height`). Other spaces added
-  by hand are dropped, as the page has its own.
-- Pictures, videos and embeds shrink to the page and keep their shape.
-- A wide formula, table or line of code scrolls by itself, not the whole page.
-- A title that is blank, repeated or "(continued)" is dropped.
-- With a dark theme, the light/dark button floats at the top right rather than
-  sitting in the sidebar, which a phone hides.
-- Hidden answers open from the keyboard, and anything that scrolls can be
-  scrolled from it.
-- A picture or embed with no description is named after its caption or section, so
-  a screen reader says something better than a file name. A `fig-alt` that says what the
-  picture shows is better still.
+How the same material looks as a web page is up to
+[lecture-webpages](https://github.com/Pat-Laub/lecture-webpages). The one part of this
+extension that suits both is `math-punctuation.lua`, which keeps a formula and
+the punctuation after it on the same line.
 
 ## Layout
 
@@ -129,13 +105,10 @@ _extensions/Pat-Laub/slide-stage/
     reveal-fixes.html       independent reveal.js patches, and Z to zoom
     deck-thumbs.html        the overview grid, from baked slide images
     slide-stage.scss        authoring geometry and structure, no branding
-    reading-page.scss       fits a deck's web page to the reader's screen
-    reading-page.lua        and joins up slides that share a title
 fixture-theme.scss          a plain theme layer, used by index.qmd
 index.qmd                   the themed fixture the geometry tests measure
 bare.qmd                    the same stage with no theme layer at all
 resized.qmd                 the same stage at a different authored size
-reading.qmd                 a web page made from slide markup
 tests/                      Playwright, cross-browser
 ```
 
@@ -148,7 +121,6 @@ and the tests run on both. A deck meant for both has to allow for `q2`:
 - ignoring `output-ext`, so a deck is always `name.html`
 - refusing revealjs format extensions in its live preview; use
   `q2 preview --static`
-- listing repeated titles in a reading page's table of contents
 
 ## The overview grid
 
