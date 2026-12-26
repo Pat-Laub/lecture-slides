@@ -62,3 +62,55 @@ function Div(div)
   end
   return div
 end
+
+-- For readers who use a keyboard or a screen reader: hidden answers open from
+-- the keyboard, anything that scrolls can be scrolled from it, and a table's
+-- blank corner isn't read out as a heading.
+local script = [[<script>
+window.addEventListener('load', () => {
+  const all = selector => document.querySelectorAll('main ' + selector);
+  for (const header of all('.callout-header[data-bs-toggle]')) {
+    header.setAttribute('role', 'button');
+    header.tabIndex = 0;
+    header.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      header.click();
+    });
+  }
+  for (const el of all(':is(.cell-output, .sourceCode, pre, table, p, .katex-display)')) {
+    const scrolls = (size, room, overflow) => size > room + 1 && /auto|scroll/.test(overflow);
+    const style = getComputedStyle(el);
+    if (scrolls(el.scrollWidth, el.clientWidth, style.overflowX) ||
+        scrolls(el.scrollHeight, el.clientHeight, style.overflowY)) el.tabIndex = 0;
+  }
+  for (const th of all('th')) if (!th.textContent.trim()) th.setAttribute('role', 'cell');
+});
+</script>]]
+
+-- A picture or embed with no description of its own is named after its section.
+function Pandoc(doc)
+  local title = pandoc.utils.stringify(doc.meta.title or '')
+  local function raw(el)
+    if el.text:match('<iframe') and not el.text:match('title="[^"]') then
+      local name = title:gsub('["&<>%%]', '')
+      el.text = el.text:gsub(' title=""', ''):gsub(' title>', '>')
+        :gsub('<iframe', '<iframe title="' .. name .. '"')
+      return el
+    end
+  end
+  doc.blocks = doc.blocks:walk({
+    traverse = 'topdown',
+    Header = function(header) title = pandoc.utils.stringify(header) end,
+    Image = function(image)
+      if #image.caption == 0 and not image.attributes.alt then
+        image.caption = pandoc.Inlines(title)
+        return image
+      end
+    end,
+    RawInline = raw,
+    RawBlock = raw,
+  })
+  doc.blocks:insert(pandoc.RawBlock('html', script))
+  return doc
+end
