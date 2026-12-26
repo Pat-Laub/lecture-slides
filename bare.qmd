@@ -51,3 +51,7 @@ Wilks applies when the null is a set of equalities and the alternative is everyt
 <details class="code-fold"><summary>Code</summary><pre>x &lt;- 1</pre></details>
 
 <div class="cell-output" style="font-size: 5px"><div style="height: 4000px">Output</div></div>
+
+## A plot from code {#bare-plot}
+
+<div class="cell-output-display"><img src="lone-figure.png" width="525" height="300"></div>

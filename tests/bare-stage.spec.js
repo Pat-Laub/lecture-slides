@@ -212,3 +212,12 @@ test('folded code takes no room on a slide, and long output stays on it', async 
   expect(fold).toBe(0);
   expect(output).toBeLessThanOrEqual(1845);
 });
+
+// Quarto writes a plot's size in pixels, for a slide 1050 wide.
+test('a plot from code is as wide as on an ordinary slide', async ({ page }) => {
+  await page.goto(BARE + '#/bare-plot');
+  await page.waitForFunction(() => window.Reveal && Reveal.isReady());
+  const share = await page.locator('#bare-plot').evaluate(slide =>
+    slide.querySelector('img').getBoundingClientRect().width / slide.getBoundingClientRect().width);
+  expect(share).toBeCloseTo(0.5, 1);
+});
