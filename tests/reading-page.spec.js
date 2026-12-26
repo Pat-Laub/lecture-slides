@@ -40,6 +40,37 @@ test('a column too narrow for its code goes under the others', async ({ page }) 
   expect(clipped).toBeLessThanOrEqual(0);
 });
 
+test('spaces added by hand to a slide leave no gap', async ({ page }) => {
+  await page.goto('reading.html');
+  const gaps = await page.locator('section#spaces p', { hasText: /\w/ }).evaluateAll(
+    ps => ps.slice(1).map((p, i) => p.getBoundingClientRect().top - ps[i].getBoundingClientRect().bottom));
+  expect(gaps).toHaveLength(3);
+  for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0], 0);
+});
+
+// Where the middle of each column's content is, as text alone is shorter than its column.
+const middles = (page, id) => page.locator(`section#${id} .column`).evaluateAll(
+  cols => cols.map(c => {
+    const boxes = [...c.children].filter(e => e.textContent.trim() || e.querySelector('img')).map(e => e.getBoundingClientRect());
+    return (boxes[0].top + boxes.at(-1).bottom) / 2;
+  }));
+
+for (const id of ['blank-above', 'picture'])
+  test(`a short column is centred: ${id}`, async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto('reading.html');
+    const [a, b] = await middles(page, id);
+    expect(Math.abs(a - b)).toBeLessThan(12);
+  });
+
+test('two columns of text line up at the top', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('reading.html');
+  const [a, b] = await page.locator('section#texts .column strong').evaluateAll(
+    els => els.map(e => e.getBoundingClientRect().top));
+  expect(a).toBeCloseTo(b, 0);
+});
+
 test('titles repeated from slide to slide appear once', async ({ page }) => {
   await page.goto('reading.html');
   const titles = await page.locator('main h2').allTextContents();
