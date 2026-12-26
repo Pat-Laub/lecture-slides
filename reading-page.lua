@@ -67,6 +67,9 @@ end
 -- the keyboard, anything that scrolls can be scrolled from it, and a table's
 -- blank corner isn't read out as a heading.
 local script = [[<script>
+// Quarto floats its light/dark button at the top right if the sidebar, which a
+// phone hides, has none.
+document.querySelector('#quarto-sidebar .quarto-color-scheme-toggle')?.remove();
 window.addEventListener('load', () => {
   const all = selector => document.querySelectorAll('main ' + selector);
   for (const header of all('.callout-header[data-bs-toggle]')) {
@@ -88,7 +91,7 @@ window.addEventListener('load', () => {
 });
 </script>]]
 
--- A picture or embed with no description of its own is named after its section.
+-- A picture or embed with no description is named after its caption or section.
 function Pandoc(doc)
   local title = pandoc.utils.stringify(doc.meta.title or '')
   local function raw(el)
@@ -103,8 +106,8 @@ function Pandoc(doc)
     traverse = 'topdown',
     Header = function(header) title = pandoc.utils.stringify(header) end,
     Image = function(image)
-      if #image.caption == 0 and not image.attributes.alt then
-        image.caption = pandoc.Inlines(title)
+      if not image.attributes.alt then
+        image.attributes.alt = #image.caption > 0 and pandoc.utils.stringify(image.caption) or title
         return image
       end
     end,
