@@ -104,6 +104,26 @@ Two.
 :::
 :::
 
+## Undescribed things {#undescribed}
+
+![](lone-figure.png)
+
+![](lone-figure.png){fig-alt="A described picture"}
+
+<iframe src="about:blank" title=""></iframe>
+
+## Hidden answer {#hidden-answer}
+
+::: {.callout-tip collapse="true" title="Answer"}
+Forty-two.
+:::
+
+## Table with a blank corner {#corner}
+
+|   | Yes | No |
+|---|---|---|
+| Observed | 1 | 2 |
+
 ## Repeated title
 
 The first slide.

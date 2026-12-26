@@ -79,3 +79,36 @@ test('titles repeated from slide to slide appear once', async ({ page }) => {
   if (!process.env.DECKS) await expect(page.locator('#TOC a', { hasText: 'Repeated title' })).toHaveCount(1);
   for (const id of ['second', 'third', 'blank']) await expect(page.locator(`#${id}`)).toHaveCount(1);
 });
+
+test('a picture or embed with no description is named after its section', async ({ page }) => {
+  await page.goto('reading.html');
+  const section = page.locator('section#undescribed');
+  expect(await section.locator('img').evaluateAll(els => els.map(e => e.alt)))
+    .toEqual(['Undescribed things', 'A described picture']);
+  await expect(section.locator('iframe')).toHaveAttribute('title', 'Undescribed things');
+});
+
+test('a hidden answer opens from the keyboard', async ({ page }) => {
+  await page.goto('reading.html');
+  const header = page.locator('section#hidden-answer .callout-header');
+  await expect(header).toHaveRole('button');
+  await header.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Forty-two.')).toBeVisible();
+});
+
+test('only things that scroll take the keyboard', async ({ page }) => {
+  const table = page.locator('section#wide-things table');
+  await page.setViewportSize(PHONE);
+  await page.goto('reading.html');
+  await expect(table).toHaveAttribute('tabindex', '0');
+  await page.setViewportSize(DESKTOP);
+  await page.reload();
+  await expect(page.locator('#hidden-answer .callout-header')).toHaveAttribute('tabindex', '0');
+  await expect(table).not.toHaveAttribute('tabindex');
+});
+
+test('a blank corner is not a table heading', async ({ page }) => {
+  await page.goto('reading.html');
+  await expect(page.locator('section#corner').getByRole('columnheader')).toHaveCount(2);
+});
