@@ -1,0 +1,63 @@
+---
+title: "Reading page"
+format:
+  html:
+    theme: default
+    toc: true
+---
+
+## Columns {#columns}
+
+::: {.columns}
+::: {.column width="30%"}
+![](lone-figure.png)
+:::
+::: {.column width="70%"}
+{{< video https://www.youtube.com/embed/7bsEN8mwUB8 width="560" height="315" >}}
+:::
+:::
+
+## Wide code in a column {#wide-code}
+
+::: {.columns}
+::: {.column}
+A few words about the output beside them, which on a slide has room for its longest line.
+:::
+::: {.column}
+```
+Estimate  Std. Error  z value  Pr(>|z|)  Estimate  Std. Error  z value
+```
+:::
+:::
+
+## Wide things {#wide-things}
+
+$$X = 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15 + 16 + 17 + 18 + 19 + 20$$
+
+- A formula in a list: $\begin{pmatrix} 100000000 & 200000000 & 300000000 & 400000000 & 500000000 \end{pmatrix}$
+
+| Longheading | Longheading | Longheading | Longheading | Longheading |
+|---|---|---|---|---|
+| 1 | 2 | 3 | 4 | 5 |
+
+`a_long_function_name(first_argument, second_argument, third_argument, fourth_argument)`
+
+## Repeated title
+
+The first slide.
+
+## Repeated title {#second}
+
+The second slide.
+
+## Repeated title (continued) {#third}
+
+The third slide.
+
+## {#blank}
+
+The fourth slide.
+
+## Next title
+
+The last slide.
