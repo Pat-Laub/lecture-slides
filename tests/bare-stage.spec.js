@@ -202,3 +202,13 @@ test('the deck footer gives way to a slide with its own, or with none', async ({
   await go(page, 'print-no-footer');
   expect(await footers(page)).toEqual([]);
 });
+
+// Folding is for the web page: a click on a slide goes to whoever is presenting.
+test('folded code takes no room on a slide, and long output stays on it', async ({ page }) => {
+  await page.goto(BARE + '#/bare-code');
+  await page.waitForFunction(() => window.Reveal && Reveal.isReady());
+  const [fold, output] = await page.locator('#bare-code').evaluate(slide =>
+    ['.code-fold', '.cell-output'].map(name => slide.querySelector(name).offsetHeight));
+  expect(fold).toBe(0);
+  expect(output).toBeLessThanOrEqual(1845);
+});
