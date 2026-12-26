@@ -110,6 +110,8 @@ Two.
 
 ![](lone-figure.png){fig-alt="A described picture"}
 
+![A caption](lone-figure.png)
+
 <iframe src="about:blank" title=""></iframe>
 
 ## Hidden answer {#hidden-answer}

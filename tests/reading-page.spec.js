@@ -80,11 +80,11 @@ test('titles repeated from slide to slide appear once', async ({ page }) => {
   for (const id of ['second', 'third', 'blank']) await expect(page.locator(`#${id}`)).toHaveCount(1);
 });
 
-test('a picture or embed with no description is named after its section', async ({ page }) => {
+test('a picture or embed with no description is named after its caption or section', async ({ page }) => {
   await page.goto('reading.html');
   const section = page.locator('section#undescribed');
   expect(await section.locator('img').evaluateAll(els => els.map(e => e.alt)))
-    .toEqual(['Undescribed things', 'A described picture']);
+    .toEqual(['Undescribed things', 'A described picture', 'A caption']);
   await expect(section.locator('iframe')).toHaveAttribute('title', 'Undescribed things');
 });
 

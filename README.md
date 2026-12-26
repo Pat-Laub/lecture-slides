@@ -112,10 +112,12 @@ format:
 - Pictures, videos and embeds shrink to the page and keep their shape.
 - A wide formula, table or line of code scrolls by itself, not the whole page.
 - A title that is blank, repeated or "(continued)" is dropped.
+- With a dark theme, the light/dark button floats at the top right rather than
+  sitting in the sidebar, which a phone hides.
 - Hidden answers open from the keyboard, and anything that scrolls can be
   scrolled from it.
-- A picture or embed with no description is named after its section, so a screen
-  reader says something better than a file name. A `fig-alt` that says what the
+- A picture or embed with no description is named after its caption or section, so
+  a screen reader says something better than a file name. A `fig-alt` that says what the
   picture shows is better still.
 
 ## Layout
