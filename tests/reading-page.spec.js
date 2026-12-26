@@ -112,3 +112,9 @@ test('a blank corner is not a table heading', async ({ page }) => {
   await page.goto('reading.html');
   await expect(page.locator('section#corner').getByRole('columnheader')).toHaveCount(2);
 });
+
+// Quarto removes an empty "# References" at the end only if nothing is in it.
+test('nothing is added to the last section', async ({ page }) => {
+  await page.goto('reading.html');
+  await expect(page.locator('main section script')).toHaveCount(0);
+});
