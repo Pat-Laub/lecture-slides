@@ -106,6 +106,9 @@ format:
 
 - Columns keep the slide's proportions while their content fits, go underneath
   each other when it doesn't, and always stack on a phone.
+- A picture beside text is centred against it, and so is a column that starts
+  with a space (a `<br>`, or an empty `div` with a `height`). Other spaces added
+  by hand are dropped, as the page has its own.
 - Pictures, videos and embeds shrink to the page and keep their shape.
 - A wide formula, table or line of code scrolls by itself, not the whole page.
 - A title that is blank, repeated or "(continued)" is dropped.
