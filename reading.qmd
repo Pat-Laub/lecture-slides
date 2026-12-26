@@ -2,8 +2,11 @@
 title: "Reading page"
 format:
   html:
-    theme: default
+    theme: _extensions/Pat-Laub/slide-stage/reading-page.scss
     toc: true
+    filters:
+      - at: post-quarto
+        path: _extensions/Pat-Laub/slide-stage/reading-page.lua
 ---
 
 ## Columns {#columns}
@@ -61,3 +64,11 @@ The fourth slide.
 ## Next title
 
 The last slide.
+
+::: {.content-visible when-format="revealjs"}
+## Title on both {#on-slides}
+:::
+
+::: {.content-visible unless-format="revealjs"}
+## Title on both {#on-page}
+:::
