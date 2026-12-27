@@ -13,7 +13,7 @@ project:
 # project default is the bare stage and index.qmd opts into a plain fixture theme.
 # Everything here is presentation taste the extension deliberately leaves alone.
 format:
-  slide-stage-revealjs:
+  lecture-slides-revealjs:
     search: false
     controls: true
     controls-tutorial: true

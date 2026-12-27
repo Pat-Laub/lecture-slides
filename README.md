@@ -1,4 +1,4 @@
-# slide-stage
+# lecture-slides
 
 A Quarto revealjs **format extension** for the fixed 16:9 slide canvas the
 lecture decks are authored on, plus the reveal.js fixes that go with it.
@@ -18,7 +18,7 @@ with glyphs at a fraction of their authored size.
 ## Using it
 
 ```yaml
-format: slide-stage-revealjs
+format: lecture-slides-revealjs
 ```
 
 The extension is **theme-neutral**: it draws the page furniture but owns none of
@@ -39,9 +39,9 @@ extension's own, so you never name the extension's internal path:
 
 ```yaml
 format:
-  slide-stage-revealjs:
+  lecture-slides-revealjs:
     theme:
-      - my-theme.scss       # becomes [slide-stage.scss, my-theme.scss]
+      - my-theme.scss       # becomes [lecture-slides.scss, my-theme.scss]
 ```
 
 The geometry is likewise `!default` throughout — `$deck-width`, `$deck-height`,
@@ -55,7 +55,7 @@ that holds them together.
 
 ```yaml
 format:
-  slide-stage-revealjs:
+  lecture-slides-revealjs:
     stage-chrome: auto-hide
 ```
 
@@ -69,7 +69,7 @@ screen, which has no mouse to move, always shows them.
 
 ```yaml
 format:
-  slide-stage-revealjs:
+  lecture-slides-revealjs:
     progress-pop: true
 ```
 
@@ -99,12 +99,12 @@ the punctuation after it on the same line.
 ## Layout
 
 ```
-_extensions/Pat-Laub/slide-stage/
+_extensions/Pat-Laub/lecture-slides/
     _extension.yml          the revealjs format and its baseline config
     deck-stage.html         puts the stage round the deck: the fit transform, F to fullscreen
     reveal-fixes.html       independent reveal.js patches, and Z to zoom
     deck-thumbs.html        the overview grid, from baked slide images
-    slide-stage.scss        authoring geometry and structure, no branding
+    lecture-slides.scss     authoring geometry and structure, no branding
 fixture-theme.scss          a plain theme layer, used by index.qmd
 index.qmd                   the themed fixture the geometry tests measure
 bare.qmd                    the same stage with no theme layer at all
@@ -133,7 +133,7 @@ So the stage can show pictures instead. A deck opts in with
 
 ```yaml
 format:
-  slide-stage-revealjs:
+  lecture-slides-revealjs:
     deck-thumbs: true
 ```
 

@@ -1,7 +1,7 @@
 ---
 title: "Printed Pages"
 format:
-  slide-stage-revealjs:
+  lecture-slides-revealjs:
     footer: "The deck's footer"
 ---
 

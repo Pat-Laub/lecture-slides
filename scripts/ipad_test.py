@@ -28,10 +28,10 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = "http://127.0.0.1:4175"
 DECK = "/docs/index.html"
 SLIDE = "#/wide-prose"
-DEVICE_NAME = "slide-stage-iPad"
+DEVICE_NAME = "lecture-slides-iPad"
 DEVICE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-8GB"
 
-# The authored canvas, from slide-stage.scss and the extension's format.
+# The authored canvas, from lecture-slides.scss and the extension's format.
 STAGE = [3744, 2106]
 CONTENT = [3072, 1845]
 ROOT_FONT_SIZE = 84

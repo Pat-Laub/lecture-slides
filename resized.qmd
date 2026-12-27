@@ -1,7 +1,7 @@
 ---
 title: "Resized Stage"
 format:
-  slide-stage-revealjs:
+  lecture-slides-revealjs:
     theme:
       - resized-theme.scss
     deck-thumbs: true

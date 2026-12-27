@@ -1,5 +1,5 @@
 {
-  "name": "slide-stage-tests",
+  "name": "lecture-slides-tests",
   "private": true,
   "scripts": {
     "render": "quarto render",

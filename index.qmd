@@ -1,9 +1,9 @@
 ---
-title: "Slide Stage Fixture"
+title: "Lecture Slides Fixture"
 subtitle: "A deck whose only job is to be measured"
-author: "slide-stage"
+author: "lecture-slides"
 format:
-  slide-stage-revealjs:
+  lecture-slides-revealjs:
     theme:
       - fixture-theme.scss
     logo: fixture-logo.svg
