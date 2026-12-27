@@ -64,6 +64,17 @@ document.addEventListener('load', function build() {
     return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   }
 
+  // Safari keeps a layer at its size on the page times the pixel ratio, however
+  // small the transform draws it: 150 MB for one like the stage, and iOS closes
+  // a page at 1.5 GB. So lay a phone's page out in the screen's own pixels.
+  if (isTouchDevice() && Math.min(screen.width, screen.height) <= PHONE_MAX) {
+    var ratio = devicePixelRatio;
+    PHONE_MAX *= ratio;
+    document.documentElement.style.setProperty('--screen-px', ratio + 'px');
+    document.querySelector('meta[name="viewport"]').content =
+      'initial-scale=' + 1 / ratio + ', minimum-scale=' + 1 / ratio;
+  }
+
   function fitForViewport(width, height, touch) {
     if (touch === undefined) touch = isTouchDevice();
     var rotate = touch && width < height && width <= PHONE_MAX;
