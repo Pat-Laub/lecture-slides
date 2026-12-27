@@ -109,6 +109,7 @@ _extensions/Pat-Laub/lecture-slides/
     _extension.yml          the revealjs format and its baseline config
     deck-stage.html         puts the stage round the deck: the fit transform, F to fullscreen
     reveal-fixes.html       independent reveal.js patches, and Z to zoom
+    browser-note.html       suggests Chrome or Firefox to Safari on a Mac, for ten seconds
     deck-thumbs.html        the overview grid, from baked slide images
     lecture-slides.scss     authoring geometry and structure, no branding
 fixture-theme.scss          a plain theme layer, used by index.qmd

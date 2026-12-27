@@ -37,5 +37,6 @@ contributes:
       include-after-body:
         - reveal-fixes.html
         - progress-pop.html
+        - browser-note.html
         - deck-thumbs.html
         - print-view.html
