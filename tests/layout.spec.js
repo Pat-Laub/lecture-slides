@@ -504,4 +504,22 @@ test.describe('on a phone', () => {
     await expect.poll(async () => (await stage.boundingBox()).height).toBeGreaterThan(2000);
     expect((await stage.boundingBox()).width).toBeLessThanOrEqual(1171);
   });
+
+  test('a finger has to move as far as ever to turn the slide', async ({ page }) => {
+    await page.goto(DECK);
+    await ready(page);
+    await expect.poll(() => page.evaluate(() => innerWidth)).toBe(1170);
+    const swipe = points => page.evaluate(points => {
+      const at = Reveal.getSlidePastCount();
+      const touch = (type, x) => Reveal.getSlidesElement().dispatchEvent(new PointerEvent(type,
+        { bubbles: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: 900 - x * 3, clientY: 900 }));
+      touch('pointerdown', 0);
+      for (let x = 5; x <= points; x += 5) touch('pointermove', x);
+      touch('pointerup', points);
+      return Reveal.getSlidePastCount() - at;
+    }, points);
+    expect(await swipe(30)).toBe(0);
+    expect(await swipe(60)).toBe(1);
+    expect(await swipe(60)).toBe(1);
+  });
 });
