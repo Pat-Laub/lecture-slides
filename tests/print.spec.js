@@ -21,7 +21,7 @@ test.describe('the print view', () => {
   test('prints each slide on a page the size of the stage', async ({ page }) => {
     const pages = await page.evaluate(() => [...document.querySelectorAll('.pdf-page')].map(p => [p.offsetWidth, p.offsetHeight]));
     expect(pages.length).toBe(4);
-    for (const size of pages) expect(size).toEqual([3744, 2108]);
+    for (const size of pages) expect(size).toEqual([1248, 703]);
   });
 
   test('a slide background fills the printed page', async ({ page }) => {
@@ -29,7 +29,7 @@ test.describe('the print view', () => {
       const bg = document.querySelector('.pdf-page:nth-child(2) .slide-background');
       return [bg.offsetLeft, bg.offsetTop, bg.offsetWidth, bg.offsetHeight];
     });
-    expect(sizes).toEqual([0, 0, 3744, 2108]);
+    expect(sizes).toEqual([0, 0, 1248, 703]);
   });
 
   test('each page prints its own footer, or else the deck footer', async ({ page }) => {

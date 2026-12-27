@@ -32,9 +32,9 @@ DEVICE_NAME = "lecture-slides-iPad"
 DEVICE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-8GB"
 
 # The authored canvas, from lecture-slides.scss and the extension's format.
-STAGE = [3744, 2106]
-CONTENT = [3072, 1845]
-ROOT_FONT_SIZE = 84
+STAGE = [1248, 702]
+CONTENT = [1024, 615]
+ROOT_FONT_SIZE = 28
 
 
 def sh(*args, check=True):
@@ -134,7 +134,7 @@ def main():
             print("  FAIL  no text found on the slide")
         else:
             # Authored text sits at authored sizes; iOS rescaling it is the bug.
-            ok = widest["fontSize"] >= 40
+            ok = widest["fontSize"] >= 14
             print(f"  {'ok  ' if ok else 'FAIL'}  widest block {widest['tag']} font size: {widest['fontSize']}px")
             if not ok:
                 failures.append("text rescaled by the browser")

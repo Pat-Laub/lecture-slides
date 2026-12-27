@@ -8,7 +8,7 @@ function slideUnit() {
   const stage = document.querySelector('[data-deck-stage]').getBoundingClientRect();
   const style = getComputedStyle(document.querySelector('.reveal .slides'));
   const scale = style.scale === 'none' ? 1 : parseFloat(style.scale);
-  return (stage.width / 3744) * new DOMMatrix(style.transform).a * scale;
+  return (stage.width / 1248) * new DOMMatrix(style.transform).a * scale;
 }
 
 async function openOverview(page, viewport, deck = 'index.html') {
@@ -156,7 +156,7 @@ test.describe('slide overview', () => {
     }
   });
 
-  // Every card is the authored page, 3138 x 1765 slide units, and a lecture
+  // Every card is the authored page, 1046 x 588 slide units, and a lecture
   // deck puts 80 of them on the screen at once. Ringing them with a box-shadow
   // costs a shadow buffer per card at that unscaled size, which is more than an
   // iPad has: Safari's web process was killed 1.5-3.5s after overview opened on

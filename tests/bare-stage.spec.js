@@ -41,7 +41,7 @@ test('the bare stage lays out in the same authored units as a themed deck', asyn
   await page.goto(THEMED);
   const themed = await geometry(page);
 
-  expect(bare.stage).toEqual([3744, 2106]);
+  expect(bare.stage).toEqual([1248, 702]);
   expect(bare.stage).toEqual(themed.stage);
   expect(bare.content).toEqual(themed.content);
   expect(bare.inset).toEqual(themed.inset);
@@ -210,7 +210,7 @@ test('folded code takes no room on a slide, and long output stays on it', async 
   const [fold, output] = await page.locator('#bare-code').evaluate(slide =>
     ['.code-fold', '.cell-output'].map(name => slide.querySelector(name).offsetHeight));
   expect(fold).toBe(0);
-  expect(output).toBeLessThanOrEqual(1845);
+  expect(output).toBeLessThanOrEqual(615);
 });
 
 // Quarto writes a plot's size in pixels, for a slide 1050 wide.

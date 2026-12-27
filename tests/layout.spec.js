@@ -119,7 +119,7 @@ test('brushing the progress bar cannot jump to another slide', async ({ page }) 
   expect(await page.evaluate(() => Reveal.getIndices().h)).toBe(2);
 });
 
-// The deck is authored at 3744 x 2106 and shrunk to fit, so on every screen the
+// The deck is authored at 1248 x 702 and scaled to fit, so on every screen the
 // stage must still fill one dimension exactly -- a deck drawn at a fraction of
 // the viewport is the symptom of the fit transform and the authored size having
 // drifted apart.
@@ -146,7 +146,7 @@ for (const viewport of [
 // itself: it passes even on a page whose content never laid out (a missing
 // theme stylesheet leaves the decks unstyled, which is exactly how they shipped
 // once). These assertions look inside instead, at lengths that only come out
-// right if the authored 3744 x 2106 coordinate system reached the content.
+// right if the authored 1248 x 702 coordinate system reached the content.
 for (const viewport of [
   { width: 1440, height: 900 },
   { width: 1194, height: 834 }
@@ -178,15 +178,14 @@ for (const viewport of [
       };
     });
 
-    expect(layout.stage).toEqual([3744, 2106]);
-    expect(layout.content).toEqual([3072, 1845]);
-    expect(layout.inset).toEqual([336, 120]);
-    // 28px x 3. Text scaled for the old canvas is the failure this catches.
-    expect(layout.rootFontSize).toBeCloseTo(84, 0);
+    expect(layout.stage).toEqual([1248, 702]);
+    expect(layout.content).toEqual([1024, 615]);
+    expect(layout.inset).toEqual([112, 40]);
+    expect(layout.rootFontSize).toBeCloseTo(28, 0);
     expect(layout.widest).toBeTruthy();
-    expect(layout.widest.fontSize).toBeGreaterThan(60);
+    expect(layout.widest.fontSize).toBeGreaterThan(20);
     // Real prose spans the content frame rather than collapsing to a corner.
-    expect(layout.widest.width).toBeGreaterThan(3072 * 0.4);
+    expect(layout.widest.width).toBeGreaterThan(1024 * 0.4);
     await context.close();
   });
 }
@@ -235,11 +234,7 @@ test('the fit calculation rotates only for a narrow portrait touch viewport', as
   expect(fits.phonePortrait.rotate).toBe(true);
   expect(fits.phoneLandscape.rotate).toBe(false);
   expect(fits.narrowDesktop.rotate).toBe(false);
-  // The scale always shrinks the authored page, never magnifies it.
-  for (const [name, fit] of Object.entries(fits)) {
-    expect(fit.scale, name).toBeGreaterThan(0);
-    expect(fit.scale, name).toBeLessThan(1);
-  }
+  for (const [name, fit] of Object.entries(fits)) expect(fit.scale, name).toBeGreaterThan(0);
 });
 
 // Quarto's reveal-menu is a `position: fixed` control sized for a browser page,
@@ -256,7 +251,7 @@ test('the slide menu button is not part of the stage furniture', async ({ page }
 // shell while a separate button elsewhere fullscreened Reveal's inset viewport,
 // a fixed-size element inside the stage's fit transform. Desktop browsers hid
 // the difference by sizing the fullscreen element to the screen; iOS Safari
-// laid it out at its authored 3744px on a black backdrop.
+// laid it out at its authored 1248px on a black backdrop.
 async function fullscreenTarget(page, act) {
   await page.evaluate(() => {
     window.__fullscreened = [];
@@ -465,7 +460,7 @@ test('a code block is padded in proportion to its text', async ({ page }) => {
 test('the progress bar is scaled with the authored canvas', async ({ page }) => {
   await page.goto(DECK);
   await ready(page);
-  await expect(page.locator('.reveal .progress')).toHaveCSS('height', '9px');
+  await expect(page.locator('.reveal .progress')).toHaveCSS('height', '3px');
 });
 
 test('a stretched figure reached by a slide link gets its height once the image loads', async ({ page }) => {
@@ -489,54 +484,34 @@ test('a fragment asks for no layer of its own', async ({ page }) => {
   expect(willChange).toBe('auto');
 });
 
-test.describe('on a phone', () => {
-  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
-  test.skip(({ browserName }) => browserName === 'firefox', 'Firefox has no mobile emulation');
-
-  // Safari holds a layer at the page's size times the pixel ratio, 150 MB for
-  // one as big as the stage, so the page is laid out in the screen's pixels.
-  test('the page is as wide as the screen has pixels, and the stage still fills it', async ({ page }) => {
-    await page.goto(DECK);
-    await ready(page);
-    await expect.poll(() => page.evaluate(() => innerWidth)).toBe(1170);
-    const stage = page.locator('[data-deck-stage]');
-    await expect(stage).toHaveAttribute('data-rotated', 'true');
-    await expect.poll(async () => (await stage.boundingBox()).height).toBeGreaterThan(2000);
-    expect((await stage.boundingBox()).width).toBeLessThanOrEqual(1171);
-  });
-
-  test('a finger has to move as far as ever to turn the slide', async ({ page }) => {
-    await page.goto(DECK);
-    await ready(page);
-    await expect.poll(() => page.evaluate(() => innerWidth)).toBe(1170);
-    const swipe = points => page.evaluate(points => {
-      const at = Reveal.getSlidePastCount();
-      const touch = (type, x) => Reveal.getSlidesElement().dispatchEvent(new PointerEvent(type,
-        { bubbles: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: 900 - x * 3, clientY: 900 }));
-      touch('pointerdown', 0);
-      for (let x = 5; x <= points; x += 5) touch('pointermove', x);
-      touch('pointerup', points);
-      return Reveal.getSlidePastCount() - at;
-    }, points);
-    expect(await swipe(30)).toBe(0);
-    expect(await swipe(60)).toBe(1);
-    expect(await swipe(60)).toBe(1);
-  });
-});
-
-// Each is what the browser reports; an iPad's monitor gives the iPad's own screen.
-for (const [name, options] of Object.entries({
-  'an iPad mini': { viewport: { width: 1133, height: 744 }, screen: { width: 744, height: 1133 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
-  "an iPad's monitor": { viewport: { width: 960, height: 540 }, screen: { width: 1032, height: 1376 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
-  'a Mac': { viewport: { width: 1728, height: 1000 }, deviceScaleFactor: 2 }
-})) {
-  test(`the page keeps its own size on ${name}`, async ({ browser, browserName }) => {
+// Safari draws the stage at the page's own size and stretches the picture, which
+// is soft on an iPad's monitor unless the page itself is the one zoomed in.
+for (const [name, options, width] of [
+  ["an iPad's monitor", { viewport: { width: 3008, height: 1692 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, 1248],
+  ['an iPad mini', { viewport: { width: 1133, height: 744 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, 1133],
+  ['a phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }, 390],
+  ['a Mac', { viewport: { width: 1728, height: 1000 }, deviceScaleFactor: 2 }, 1728]
+]) {
+  test(`the page is ${width} wide on ${name}, and the stage fills it`, async ({ browser, browserName }) => {
     test.skip(browserName === 'firefox', 'Firefox has no mobile emulation');
     const page = await (await browser.newContext(options)).newPage();
     await page.goto(DECK);
     await ready(page);
-    expect(await page.evaluate(() => [innerWidth, document.documentElement.style.getPropertyValue('--screen-px')]))
-      .toEqual([options.viewport.width, '']);
+    await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
+    await expect.poll(() => page.evaluate(() => {
+      const box = document.querySelector('[data-deck-stage]').getBoundingClientRect();
+      return Math.max(box.width / innerWidth, box.height / innerHeight);
+    })).toBeCloseTo(1, 2);
     await page.context().close();
   });
 }
+
+// Safari enlarges small text by how far the page is zoomed, so an iPad and its
+// monitor would set the same line differently.
+test('Safari may not enlarge small text', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium reports the setting on a computer, `none` as 100%');
+  await page.goto(DECK);
+  await ready(page);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.reveal .slides')).webkitTextSizeAdjust))
+    .toBe('100%');
+});
