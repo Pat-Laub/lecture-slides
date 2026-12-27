@@ -475,3 +475,16 @@ test('a stretched figure reached by a slide link gets its height once the image 
   const img = page.locator('#lone-figure img');
   await expect.poll(() => img.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(100);
 });
+
+// Reveal asks for one per fragment, shown or not: 74 MB for each picture on a phone.
+test('a fragment asks for no layer of its own', async ({ page }) => {
+  await page.goto(DECK);
+  await ready(page);
+  const willChange = await page.evaluate(() => {
+    const fragment = document.createElement('p');
+    fragment.className = 'fragment';
+    Reveal.getCurrentSlide().append(fragment);
+    return getComputedStyle(fragment).willChange;
+  });
+  expect(willChange).toBe('auto');
+});
