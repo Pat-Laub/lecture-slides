@@ -21,6 +21,12 @@ with glyphs at a fraction of their authored size.
 format: lecture-slides-revealjs
 ```
 
+Quarto wants that whole name on the command line too:
+
+```sh
+quarto preview lecture.qmd --to lecture-slides-revealjs
+```
+
 The extension is **theme-neutral**: it draws the page furniture but owns none of
 its colour. Two hooks decide the branding, and with their defaults the deck
 renders as a plain white page.
