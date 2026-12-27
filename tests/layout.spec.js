@@ -523,3 +523,20 @@ test.describe('on a phone', () => {
     expect(await swipe(60)).toBe(1);
   });
 });
+
+// Each is what the browser reports; an iPad's monitor gives the iPad's own screen.
+for (const [name, options] of Object.entries({
+  'an iPad mini': { viewport: { width: 1133, height: 744 }, screen: { width: 744, height: 1133 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
+  "an iPad's monitor": { viewport: { width: 960, height: 540 }, screen: { width: 1032, height: 1376 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
+  'a Mac': { viewport: { width: 1728, height: 1000 }, deviceScaleFactor: 2 }
+})) {
+  test(`the page keeps its own size on ${name}`, async ({ browser, browserName }) => {
+    test.skip(browserName === 'firefox', 'Firefox has no mobile emulation');
+    const page = await (await browser.newContext(options)).newPage();
+    await page.goto(DECK);
+    await ready(page);
+    expect(await page.evaluate(() => [innerWidth, document.documentElement.style.getPropertyValue('--screen-px')]))
+      .toEqual([options.viewport.width, '']);
+    await page.context().close();
+  });
+}
