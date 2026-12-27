@@ -21,6 +21,18 @@ test('the fixed slide canvas keeps a 16:9 aspect ratio at common viewport sizes'
   }
 });
 
+test('a Mermaid diagram is measured at its size on the slide, whatever the window', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.addInitScript(() => {
+    const width = async () => document.querySelector('.deck-stage').getBoundingClientRect().width;
+    window.mermaid = { mermaidAPI: Object.freeze({ render: width }) };
+  });
+  await page.goto(DECK);
+  await ready(page);
+  expect(await page.evaluate(() => mermaid.mermaidAPI.render())).toBeCloseTo(1248, 0);
+  expect((await page.locator('.deck-stage').boundingBox()).width).toBeCloseTo(1920, 0);
+});
+
 test('a deep-linked slide is shown before the title artwork can flash', async ({ page }) => {
   await page.goto(DECK + '#/authored-canvas');
   await ready(page);
