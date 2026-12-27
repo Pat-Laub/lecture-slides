@@ -69,6 +69,18 @@ test.describe('thumbnail overview', () => {
     });
   }
 
+  test('a card is as big on a phone, whose page has more pixels', async ({ browser, browserName }, { project: { use: { baseURL } } }) => {
+    test.skip(browserName === 'firefox', 'Firefox has no mobile emulation');
+    const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true };
+    const page = await browser.newPage({ baseURL, ...phone });
+    await ready(page, 'stacked.html');
+    await page.evaluate(() => document.querySelector('.deck-launcher-overview').click());
+    const across = () => page.evaluate(() =>
+      document.querySelector('.deck-thumb').getBoundingClientRect().width / innerWidth);
+    await expect.poll(across).toBeCloseTo(140 / 390, 2);
+    await page.close();
+  });
+
   test('the grid button opens the baked panel, not reveal overview', async ({ page }) => {
     await ready(page, 'stacked.html');
     await page.click('.deck-launcher-overview');

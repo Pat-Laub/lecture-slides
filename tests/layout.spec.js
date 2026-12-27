@@ -488,3 +488,20 @@ test('a fragment asks for no layer of its own', async ({ page }) => {
   });
   expect(willChange).toBe('auto');
 });
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+  test.skip(({ browserName }) => browserName === 'firefox', 'Firefox has no mobile emulation');
+
+  // Safari holds a layer at the page's size times the pixel ratio, 150 MB for
+  // one as big as the stage, so the page is laid out in the screen's pixels.
+  test('the page is as wide as the screen has pixels, and the stage still fills it', async ({ page }) => {
+    await page.goto(DECK);
+    await ready(page);
+    await expect.poll(() => page.evaluate(() => innerWidth)).toBe(1170);
+    const stage = page.locator('[data-deck-stage]');
+    await expect(stage).toHaveAttribute('data-rotated', 'true');
+    await expect.poll(async () => (await stage.boundingBox()).height).toBeGreaterThan(2000);
+    expect((await stage.boundingBox()).width).toBeLessThanOrEqual(1171);
+  });
+});
