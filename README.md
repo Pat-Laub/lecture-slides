@@ -3,7 +3,7 @@
 A Quarto revealjs **format extension** for the fixed 16:9 slide canvas the
 lecture decks are authored on, plus the reveal.js fixes that go with it.
 
-A deck is authored at 3744 x 2106 and shrunk to fit whatever viewport it lands
+A deck is authored at 1248 x 702 and scaled to fit whatever viewport it lands
 on by a single uniform transform. Nothing else is scaled: Reveal runs embedded
 inside an inset content frame and does no scaling of its own, which is what
 keeps layout and annotation coordinates identical on a laptop, a projector and
@@ -87,7 +87,7 @@ each slide change.
 Press <kbd>⌘P</kbd>/<kbd>Ctrl+P</kbd> on the deck and choose "Save as PDF". The
 deck loads its own `?print-pdf` view in a hidden frame and opens the print
 dialog on that once the fonts and images are in, so each page is the whole
-3744 × 2106 stage -- rail, title artwork, slide backgrounds and footer included
+1248 × 702 stage -- rail, title artwork, slide backgrounds and footer included
 -- rather than a screenshot of the browser window. Only the shortcut is caught;
 the browser's File → Print menu still prints the screen.
 
