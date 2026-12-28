@@ -156,27 +156,26 @@ test.describe('slide overview', () => {
     }
   });
 
-  // Every card is the authored page, 1046 x 588 slide units, and a lecture
-  // deck puts 80 of them on the screen at once. Ringing them with a box-shadow
-  // costs a shadow buffer per card at that unscaled size, which is more than an
-  // iPad has: Safari's web process was killed 1.5-3.5s after overview opened on
-  // an 82-slide deck, reproducibly, and survived with nothing changed but these
-  // shadows. An `outline` draws the same ring for nothing. Measured over USB on
-  // an iPad Pro 12.9" (iPadOS 26.6.2); 60 cards survived, 82 did not.
-  test('overview cards are ringed without a box-shadow', async ({ page }) => {
-    await openOverview(page, { width: 1440, height: 900 });
-    const rings = await page.locator('.reveal.overview .slides section:not(.stack)').evaluateAll(slides =>
-      slides.slice(0, 3).map(slide => {
-        const card = getComputedStyle(slide, '::before');
-        return { id: slide.id, shadow: card.boxShadow, outline: card.outlineWidth, style: card.outlineStyle };
-      })
-    );
-
-    expect(rings.length).toBeGreaterThan(0);
-    for (const ring of rings) {
-      expect(ring.shadow, `${ring.id} rings its card with a box-shadow`).toBe('none');
-      expect(parseFloat(ring.outline), `${ring.id} has no ring at all`).toBeGreaterThan(0);
-      expect(ring.style, ring.id).toBe('solid');
+  // Safari keeps a full-size picture of every card that is more than one plain
+  // colour, and long decks crashed an iPhone 13 Pro that way. A plain colour on
+  // its own layer needs no picture, so only the current card gets a ring.
+  test('overview cards are plain colours on layers of their own', async ({ page }) => {
+    await openOverview(page, { width: 1024, height: 768 });
+    const cards = await page.locator('.reveal.overview .slides section:not(.stack)').evaluateAll(slides =>
+      slides.map(slide => {
+        const [card, rail] = ['::before', '::after'].map(part => getComputedStyle(slide, part));
+        return {
+          id: slide.id, current: slide.matches('.present'), shadow: card.boxShadow,
+          ring: card.outlineStyle === 'none' ? 0 : parseFloat(card.outlineWidth),
+          layers: [card.willChange, rail.willChange]
+        };
+      }));
+    expect(cards.length).toBeGreaterThan(1);
+    for (const card of cards) {
+      expect(card.shadow, `${card.id} has a box-shadow`).toBe('none');
+      expect(card.layers, `${card.id} shares a layer`).toEqual(['transform', 'transform']);
+      if (card.current) expect(card.ring, `${card.id} has no ring`).toBeGreaterThan(0);
+      else expect(card.ring, `${card.id} has a ring`).toBe(0);
     }
   });
 
