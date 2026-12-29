@@ -1,7 +1,5 @@
 const { test, expect } = require('@playwright/test');
 
-test.skip(({ browserName }) => browserName !== 'chromium', 'one engine is enough');
-
 // Count animation frames requested after the deck has settled.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {

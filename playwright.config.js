@@ -16,6 +16,9 @@ if (process.platform === 'darwin') {
   spawn('caffeinate', ['-du', '-w', String(process.pid)], { stdio: 'ignore' }).unref();
 }
 
+// Pinching needs real touches, and one engine is enough for the progress line.
+const chromiumOnly = ['**/pinch.spec.js', '**/progress-pop.spec.js'];
+
 module.exports = defineConfig({
   testDir: './tests',
   outputDir: path.join(BUILD_ROOT, 'test-results'),
@@ -32,9 +35,9 @@ module.exports = defineConfig({
     screenshot: 'only-on-failure'
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'], launchOptions: { env: firefoxEnv } } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } }
+    { name: 'chromium', grepInvert: /@webkit/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', testIgnore: chromiumOnly, grepInvert: /@chromium|@webkit/, use: { ...devices['Desktop Firefox'], launchOptions: { env: firefoxEnv } } },
+    { name: 'webkit', testIgnore: chromiumOnly, grepInvert: /@chromium/, use: { ...devices['Desktop Safari'] } }
   ],
   webServer: [
     {

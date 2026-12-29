@@ -62,7 +62,6 @@ test('a deck that does not opt in keeps its controls on show', async ({ page }) 
 
 test.describe('on a touch screen', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 1024, height: 768 } });
-  test.skip(({ browserName }) => browserName === 'firefox', 'Firefox has no mobile emulation');
 
   test('there is no mouse to wake them, so they stay on show', async ({ page }) => {
     const { arrows, corner } = await open(page, 'auto-hide.html');

@@ -2,7 +2,6 @@ const { test, expect } = require('@playwright/test');
 
 // Only Chromium can be sent two fingers at once. scripts/ipad_test.py and a real
 // iPad are the check on Safari.
-test.skip(({ browserName }) => browserName !== 'chromium', 'needs real touches');
 test.use({ hasTouch: true, viewport: { width: 1248, height: 936 } });
 
 async function open(page) {

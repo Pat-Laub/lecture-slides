@@ -515,8 +515,7 @@ for (const [name, options, width] of [
   ['a phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }, 390],
   ['a Mac', { viewport: { width: 1728, height: 1000 }, deviceScaleFactor: 2 }, 1728]
 ]) {
-  test(`the page is ${width} wide on ${name}, and the stage fills it`, async ({ browser, browserName }) => {
-    test.skip(browserName === 'firefox', 'Firefox has no mobile emulation');
+  test(`the page is ${width} wide on ${name}, and the stage fills it`, async ({ browser }) => {
     const page = await (await browser.newContext(options)).newPage();
     await page.goto(DECK);
     await ready(page);
@@ -531,8 +530,8 @@ for (const [name, options, width] of [
 
 // Safari enlarges small text by how far the page is zoomed, so an iPad and its
 // monitor would set the same line differently.
-test('Safari may not enlarge small text', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'only Chromium reports the setting on a computer, `none` as 100%');
+// Only Chromium reports the setting on a computer, `none` as 100%.
+test('Safari may not enlarge small text', { tag: '@chromium' }, async ({ page }) => {
   await page.goto(DECK);
   await ready(page);
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.reveal .slides')).webkitTextSizeAdjust))

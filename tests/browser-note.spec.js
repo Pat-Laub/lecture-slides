@@ -30,8 +30,7 @@ test('an iPad is not told to change browser', async ({ page }) => {
   await expect(note(page)).toHaveCount(0);
 });
 
-test('a Mac with a touch screen is still a Mac', async ({ page, browserName }) => {
-  test.skip(browserName !== 'webkit', 'Safari only');
+test('a Mac with a touch screen is still a Mac', { tag: '@webkit' }, async ({ page }) => {
   await page.addInitScript(() =>
     Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 10 }));
   await ready(page);
