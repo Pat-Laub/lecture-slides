@@ -74,4 +74,26 @@ test.describe('Z zooms at the pointer', () => {
     expect(await zoomed(page)).toBe(false);
     expect(await page.evaluate(() => Reveal.isOverview())).toBe(false);
   });
+
+  test('typing on a magnified slide keeps its arrows and Esc', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('z');
+    const before = await target(page);
+    await page.evaluate(() => {
+      for (const html of ['<code contenteditable>1 + 1</code>', '<textarea>1 + 1</textarea>']) {
+        Reveal.getCurrentSlide().insertAdjacentHTML('beforeend', html);
+        Reveal.getCurrentSlide().lastElementChild.addEventListener('keydown', e => {
+          e.stopPropagation();
+          (window.typed ??= []).push(e.key, e.defaultPrevented);
+        });
+      }
+    });
+    for (const field of ['code[contenteditable]', 'textarea']) {
+      await page.locator(`section.present ${field}`).last().evaluate(el => el.focus({ preventScroll: true }));
+      for (const key of ['ArrowRight', 'ArrowDown', 'Escape']) await page.keyboard.press(key);
+    }
+    const keys = ['ArrowRight', false, 'ArrowDown', false, 'Escape', false];
+    expect(await page.evaluate(() => window.typed)).toEqual([...keys, ...keys]);
+    expect(await target(page)).toEqual(before);
+  });
 });
