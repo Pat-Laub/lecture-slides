@@ -234,11 +234,11 @@ document.addEventListener('load', function (e) {
 </script>
 <script>
 // Magnify the deck, on this screen only: at the pointer with Z or Alt-click
-// (Ctrl-click on Linux), or with two fingers. The arrows then pan, in bigger
-// steps with Shift, and so do one finger or two. Z, another click, Esc, a double
-// tap, pinching in or a slide change leaves. Dragging with a mouse is how
-// annotate's pen draws. Quarto 2 has no zoom plugin; this keeps Quarto 1's from
-// hearing the click.
+// (Ctrl-click on Linux), with a double tap, or with two fingers. The arrows then
+// pan, in bigger steps with Shift, and so do one finger or two. Z, another click
+// or double tap, Esc, pinching in or a slide change leaves. Dragging with a
+// mouse is how annotate's pen draws. Quarto 2 has no zoom plugin; this keeps
+// Quarto 1's from hearing the click.
 (function () {
   var modifier = /Linux/.test(navigator.platform) ? 'ctrlKey' : 'altKey';
   var pans = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -267,16 +267,16 @@ document.addEventListener('load', function (e) {
       z: z
     };
   }
-  function toggle() {
+  function toggle(seconds) {
     if (Reveal.isOverview()) return;
-    show(view === WHOLE ? carry(WHOLE, pointer, [innerWidth / 2, innerHeight / 2], 2) : WHOLE, 0.8);
+    show(view === WHOLE ? carry(WHOLE, pointer, [innerWidth / 2, innerHeight / 2], 2) : WHOLE, seconds);
   }
 
   window.addEventListener('mousemove', function (e) { pointer = [e.clientX, e.clientY]; }, true);
   window.addEventListener('mousedown', function (e) {
     if (!e[modifier] || !e.target.closest('.deck-stage')) return;
     pointer = [e.clientX, e.clientY];
-    toggle();
+    toggle(0.8);
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
@@ -290,13 +290,13 @@ document.addEventListener('load', function (e) {
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
-  Reveal.addKeyBinding({ keyCode: 90, key: 'Z', description: 'Zoom in/out at the pointer' }, toggle);
+  Reveal.addKeyBinding({ keyCode: 90, key: 'Z', description: 'Zoom in/out at the pointer' }, function () { toggle(0.8); });
   Reveal.on('slidechanged', function () { show(WHOLE, 0.8); });
 
   // Fingers, as in a photo app: two magnify, one moves a magnified page around
-  // rather than turning it, and a double tap leaves. A hand resting on an iPad to
-  // write can look like any of these, so two fingers have to land together, and
-  // none of it counts while the pencil is in use.
+  // rather than turning it, and a double tap does what Z does. A hand resting on
+  // an iPad to write can look like any of these, so two fingers have to land
+  // together, and none of it counts while the pencil is in use.
   var TOGETHER = 250;  // ms between two fingers landing
   var PEN_REST = 1000; // ms since the pencil was last on the glass
   var SLACK = 10;      // px a finger moves before it counts
@@ -347,11 +347,11 @@ document.addEventListener('load', function (e) {
       if (e.cancelable) e.preventDefault();
       spent = true;
       hold = { from: span(e), on: false };
-    } else if (e.touches.length === 1 && magnified) {
-      if (!scrolls(e.target)) hold = { from: span(e), on: false };
+    } else if (e.touches.length === 1) {
+      if (magnified && !scrolls(e.target)) hold = { from: span(e), on: false };
       // The first tap may have opened what the second lands on for typing.
       if (tapped && e.timeStamp - tapped.time < TWICE ||
-          !e.target.closest('a, button, input, select, textarea, summary, label, [contenteditable]')) {
+          !e.target.closest('a, button, input, select, textarea, summary, label, [contenteditable], [controls]')) {
         tap = { at: span(e).at, time: e.timeStamp, focus: document.activeElement };
       }
     }
@@ -378,7 +378,8 @@ document.addEventListener('load', function (e) {
       e.preventDefault();
       if (document.activeElement !== tapped.focus) document.activeElement.blur(); // what the first tap opened
       tapped = null;
-      show(WHOLE, 0.3);
+      pointer = tap.at;
+      toggle(0.3);
     } else {
       tapped = tap;
     }
@@ -393,6 +394,21 @@ document.addEventListener('load', function (e) {
   }
   ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (type) {
     window.addEventListener(type, touch, { capture: true, passive: false });
+  });
+  // When a tap opens some code for typing, an iPad's keyboard would cover the spot
+  // before a second tap, so it waits. Safari then leaves the page where it is, with
+  // the cursor perhaps behind the keyboard. Elsewhere it would not come up late.
+  window.addEventListener('focusin', function (e) {
+    var el = e.target, last = tapped;
+    if (!last || e.timeStamp - last.time > TWICE || !el.isContentEditable || !('ongesturestart' in window)) return;
+    el.inputMode = 'none';
+    setTimeout(function () {
+      el.removeAttribute('inputmode');
+      if (document.activeElement !== el) return;
+      visualViewport.addEventListener('resize', function () {
+        scrollTo(0, last.at[1] + 40 - visualViewport.height);
+      }, { once: true });
+    }, TWICE);
   });
   window.addEventListener('pointerdown', function (e) { if (e.isPrimary) first = e; }, true);
   window.addEventListener('pointermove', function (e) {

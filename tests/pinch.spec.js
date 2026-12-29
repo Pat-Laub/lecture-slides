@@ -148,7 +148,35 @@ test('a double tap shows the whole slide again, and one tap does not', async ({ 
   expect(await slide(page)).toBe(0);
 });
 
-test('a double tap on what a tap opens for typing leaves both', async ({ page }) => {
+test('a double tap on a whole slide magnifies the spot, as Z does there', async ({ page }) => {
+  await open(page);
+  await page.mouse.move(400, 350);
+  await page.keyboard.press('z');
+  await page.waitForTimeout(900);
+  const z = await box(page);
+  await page.keyboard.press('z');
+  await page.waitForTimeout(900);
+  await page.mouse.move(900, 700);
+
+  await tap(page, 400, 350);
+  await page.waitForTimeout(700);
+  await tap(page, 400, 350);
+  expect(await zoomed(page), 'one tap magnified it').toBe(false);
+  await page.waitForTimeout(700);
+  await tap(page, 400, 350);
+  await tap(page, 400, 350);
+  expect(await zoomed(page)).toBe(true);
+  await page.waitForTimeout(400);
+  expect(await box(page)).toEqual(z);
+  expect(await slide(page)).toBe(0);
+
+  await page.waitForTimeout(200);
+  await tap(page, 600, 450);
+  await tap(page, 600, 450);
+  expect(await zoomed(page)).toBe(false);
+});
+
+test('a double tap on what a tap opens for typing closes it and zooms', async ({ page }) => {
   await open(page);
   await page.evaluate(() => {
     const code = document.createElement('code');
@@ -158,6 +186,14 @@ test('a double tap on what a tap opens for typing leaves both', async ({ page })
     Reveal.getCurrentSlide().append(code);
   });
   const typing = () => page.evaluate(() => document.activeElement.isContentEditable);
+  await tap(page, 600, 450);
+  await expect.poll(typing).toBe(true);
+  await tap(page, 600, 450);
+  await expect.poll(typing).toBe(false);
+  expect(await zoomed(page)).toBe(true);
+  await page.keyboard.press('z');
+  await page.waitForTimeout(900);
+
   await gesture(page, ...OUT);
   await tap(page, 600, 450);
   await expect.poll(typing).toBe(true);
@@ -177,6 +213,21 @@ test('a double tap on what a tap opens for typing leaves both', async ({ page })
   expect(await zoomed(page)).toBe(true);
 });
 
+test('the keyboard waits until a second tap would be too late', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    window.ongesturestart = null; // as on an iPad
+    const code = document.createElement('code');
+    code.style.cssText = 'position: absolute; inset: 0; z-index: 99';
+    code.onclick = () => { code.contentEditable = true; code.focus(); };
+    Reveal.getCurrentSlide().append(code);
+  });
+  const typing = () => page.evaluate(() => document.activeElement.isContentEditable && document.activeElement.inputMode);
+  await tap(page, 600, 450);
+  await expect.poll(typing).toBe('none');
+  await expect.poll(typing).toBe('');
+});
+
 test('a double tap on a button is two presses of it', async ({ page }) => {
   await open(page);
   await page.evaluate(() => {
@@ -185,10 +236,29 @@ test('a double tap on a button is two presses of it', async ({ page }) => {
     button.onclick = () => { window.presses = (window.presses || 0) + 1; };
     Reveal.getCurrentSlide().append(button);
   });
+  const presses = () => page.evaluate(() => window.presses);
+  await tap(page, 600, 450);
+  await tap(page, 600, 450);
+  await expect.poll(presses).toBe(2);
+  expect(await zoomed(page)).toBe(false);
   await gesture(page, ...OUT);
   await tap(page, 600, 450);
   await tap(page, 600, 450);
-  await expect.poll(() => page.evaluate(() => window.presses)).toBe(2);
+  await expect.poll(presses).toBe(4);
+  expect(await zoomed(page)).toBe(true);
+});
+
+test('a double tap on a video magnifies it, unless it has controls', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => Reveal.getCurrentSlide().insertAdjacentHTML('beforeend',
+    '<video controls style="position: absolute; inset: 0; width: 100%; height: 100%; z-index: 99"></video>'));
+  await tap(page, 600, 450);
+  await tap(page, 600, 450);
+  expect(await zoomed(page)).toBe(false);
+  await page.waitForTimeout(700);
+  await page.locator('video').evaluate(el => { el.controls = false; });
+  await tap(page, 600, 450);
+  await tap(page, 600, 450);
   expect(await zoomed(page)).toBe(true);
 });
 
