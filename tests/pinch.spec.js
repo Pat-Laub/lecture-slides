@@ -93,12 +93,143 @@ test('a finger left behind by a pinch does not turn the page', async ({ page }) 
   expect(await zoomed(page)).toBe(true);
 });
 
-test('one finger still turns the page, which zooms back out', async ({ page }) => {
+test('one finger moves a magnified slide, and turns the page of a whole one', async ({ page }) => {
   await open(page);
   await gesture(page, ...OUT);
+  const before = await box(page);
+  await gesture(page, [[700, 450]], [[600, 400]]);
+  const after = await box(page);
+  expect(before.x - after.x).toBeGreaterThan(70);
+  expect(before.y - after.y).toBeGreaterThan(30);
+  for (let i = 0; i < 4; i++) await gesture(page, [[1000, 450]], [[200, 450]]);
+  expect(await slide(page), 'moving it was read as a swipe').toBe(0);
+  expect(await zoomed(page)).toBe(true);
+  // Past the edge there is nothing to drag back through.
+  const edge = await box(page);
+  await gesture(page, [[600, 450]], [[700, 450]]);
+  expect((await box(page)).x - edge.x).toBeGreaterThan(70);
+
+  await page.keyboard.press('z');
   await gesture(page, [[900, 450]], [[400, 450]]);
   await expect.poll(() => slide(page)).toBe(1);
+});
+
+test('the finger a pinch leaves behind moves the slide', async ({ page }) => {
+  await open(page);
+  await gesture(page, ...OUT, { lift: false });
+  await page.touch('touchMove', [[400, 450]]);
+  const before = await box(page);
+  for (let y = 440; y >= 340; y -= 10) await page.touch('touchMove', [[400, y]]);
+  await page.touch('touchEnd');
+  expect(before.y - (await box(page)).y).toBeGreaterThan(70);
+});
+
+async function tap(page, x, y) {
+  await page.touch('touchStart', [[x, y]]);
+  await page.touch('touchEnd');
+}
+
+test('a double tap shows the whole slide again, and one tap does not', async ({ page }) => {
+  await open(page);
+  await gesture(page, ...OUT);
+  await tap(page, 600, 450);
+  await page.waitForTimeout(700);
+  await tap(page, 600, 450);
+  await page.waitForTimeout(700);
+  await tap(page, 300, 450);
+  await tap(page, 900, 450);
+  expect(await zoomed(page)).toBe(true);
+  await page.waitForTimeout(700);
+  await tap(page, 600, 450);
+  await tap(page, 605, 452);
   expect(await zoomed(page)).toBe(false);
+  await settle(page);
+  expect((await box(page)).width).toBeCloseTo(1248, 0);
+  expect(await slide(page)).toBe(0);
+});
+
+test('a double tap on what a tap opens for typing leaves both', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const code = document.createElement('code');
+    code.style.cssText = 'position: absolute; inset: 0; z-index: 99';
+    code.onclick = () => { code.contentEditable = true; code.focus(); };
+    code.onblur = () => code.removeAttribute('contenteditable');
+    Reveal.getCurrentSlide().append(code);
+  });
+  const typing = () => page.evaluate(() => document.activeElement.isContentEditable);
+  await gesture(page, ...OUT);
+  await tap(page, 600, 450);
+  await expect.poll(typing).toBe(true);
+  await tap(page, 600, 450);
+  await expect.poll(typing).toBe(false);
+  expect(await zoomed(page)).toBe(false);
+
+  // Once it is open, a double tap is the text's own.
+  await settle(page);
+  await gesture(page, ...OUT);
+  await tap(page, 600, 450);
+  await expect.poll(typing).toBe(true);
+  await page.waitForTimeout(700);
+  await tap(page, 600, 450);
+  await tap(page, 600, 450);
+  expect(await typing()).toBe(true);
+  expect(await zoomed(page)).toBe(true);
+});
+
+test('a double tap on a button is two presses of it', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const button = document.createElement('button');
+    button.style.cssText = 'position: absolute; inset: 0; z-index: 99';
+    button.onclick = () => { window.presses = (window.presses || 0) + 1; };
+    Reveal.getCurrentSlide().append(button);
+  });
+  await gesture(page, ...OUT);
+  await tap(page, 600, 450);
+  await tap(page, 600, 450);
+  await expect.poll(() => page.evaluate(() => window.presses)).toBe(2);
+  expect(await zoomed(page)).toBe(true);
+});
+
+test('a finger on long output scrolls it, and not the slide', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    Reveal.getCurrentSlide().insertAdjacentHTML('beforeend',
+      '<div class="long" style="position: absolute; inset: 0; z-index: 99; overflow: auto"><div style="height: 5000px"></div></div>');
+  });
+  await gesture(page, ...OUT);
+  const before = await box(page);
+  await gesture(page, [[600, 600]], [[600, 300]]);
+  await expect.poll(() => page.locator('.long').evaluate(el => el.scrollTop)).toBeGreaterThan(50);
+  expect(await box(page)).toEqual(before);
+});
+
+// No browser here can be sent a pencil, so these events are made in the page.
+test('a hand resting on a magnified slide does not move it while the pencil is in use', async ({ page }) => {
+  await open(page);
+  await gesture(page, ...OUT);
+  const moved = await page.evaluate(async () => {
+    const stage = document.querySelector('.deck-stage');
+    const send = (type, changed, touches = changed) => stage.dispatchEvent(Object.assign(
+      new Event(type, { bubbles: true, cancelable: true }), { changedTouches: changed, touches }));
+    const palm = x => ({ clientX: x, clientY: 500, touchType: 'direct' });
+    const pencil = { clientX: 300, clientY: 300, touchType: 'stylus' };
+    const drag = () => { for (let x = 700; x >= 600; x -= 20) send('touchmove', [palm(x)]); };
+    const during = act => { const from = stage.style.translate; act(); return stage.style.translate !== from; };
+    const rest = during(() => { send('touchstart', [palm(700)]); drag(); });
+    const writing = during(() => {
+      send('touchstart', [pencil], [palm(600), pencil]);
+      send('touchend', [pencil], [palm(600)]);
+      drag();
+    });
+    send('touchend', [palm(600)], []);
+    const between = during(() => { send('touchstart', [palm(700)]); drag(); send('touchend', [palm(600)], []); });
+    await new Promise(done => setTimeout(done, 1100));
+    const after = during(() => { send('touchstart', [palm(700)]); drag(); send('touchend', [palm(600)], []); });
+    return { rest, writing, between, after };
+  });
+  expect(moved).toEqual({ rest: true, writing: false, between: false, after: true });
 });
 
 test('a control that is dragged on keeps its touches', async ({ page }) => {
@@ -106,4 +237,15 @@ test('a control that is dragged on keeps its touches', async ({ page }) => {
   await page.evaluate(() => Reveal.getCurrentSlide().setAttribute('data-prevent-swipe', ''));
   await gesture(page, ...OUT);
   expect(await zoomed(page)).toBe(false);
+
+  await page.mouse.move(600, 450);
+  await page.keyboard.press('z');
+  await page.waitForTimeout(900);
+  const before = await box(page);
+  await page.evaluate(() => {
+    Reveal.getCurrentSlide().addEventListener('pointermove', () => { window.dragged = true; });
+  });
+  await gesture(page, [[700, 450]], [[600, 400]]);
+  expect(await page.evaluate(() => window.dragged)).toBe(true);
+  expect(await box(page)).toEqual(before);
 });
