@@ -158,6 +158,48 @@ test.describe('thumbnail overview', () => {
     expect(await page.evaluate(() => Reveal.getCurrentSlide().id)).toBe(shape[2][1]);
   });
 
+  // annotate's multiplex carries a `send` to the other screens, where it comes
+  // out as `received`, and asks for a `welcome` when one joins.
+  const told = (page, on) => page.evaluate(on => document.dispatchEvent(
+    Object.assign(new CustomEvent('received'), { content: { a: 'overview', on } })), on);
+
+  test('the other screens are told when the grid opens and closes', async ({ page }) => {
+    await ready(page, 'stacked.html');
+    await page.evaluate(() => {
+      window.sent = [];
+      document.addEventListener('send', event => window.sent.push(event.content));
+    });
+    const sent = () => page.evaluate(() => window.sent.splice(0));
+
+    await page.click('.deck-launcher-overview');
+    expect(await sent()).toEqual([{ a: 'overview', on: true }]);
+    await page.evaluate(() => document.dispatchEvent(new CustomEvent('welcome')));
+    expect(await sent(), 'a screen that joined was not told').toEqual([{ a: 'overview', on: true }]);
+    await page.keyboard.press('Escape');
+    expect(await sent()).toEqual([{ a: 'overview', on: false }]);
+    await page.keyboard.press('o');
+    await page.locator('.deck-thumbs .deck-thumb').nth(1).click();
+    expect(await sent()).toEqual([{ a: 'overview', on: true }, { a: 'overview', on: false }]);
+  });
+
+  test('the grid opens and closes when another screen says so', async ({ page }) => {
+    await ready(page, 'stacked.html');
+    await told(page, true);
+    await expect(page.locator('.deck-thumbs')).toBeVisible();
+    await told(page, false);
+    await expect(page.locator('.deck-thumbs')).toBeHidden();
+  });
+
+  test('a screen told before its pictures are listed opens the grid once they are', async ({ page }) => {
+    let list;
+    const asked = new Promise(resolve => page.route('**/index.json', route => { list = route; resolve(); }));
+    await page.goto('stacked.html');
+    await asked;
+    await told(page, true);
+    await list.continue();
+    await expect(page.locator('.deck-thumbs')).toBeVisible();
+  });
+
   test('a deck with no thumbnails keeps reveal s own overview', async ({ page }) => {
     await page.goto('index.html');
     await page.waitForFunction(() => window.Reveal && Reveal.isReady());
