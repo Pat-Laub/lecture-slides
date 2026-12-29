@@ -13,7 +13,14 @@ test('only Safari on a Mac suggests another browser, and only for a while', asyn
   if (browserName !== 'webkit') return expect(note(page)).toHaveCount(0);
   await expect(note(page)).toBeVisible();
   await expect(note(page)).toContainText('Chrome or Firefox');
-  await expect(note(page)).toHaveCount(0, { timeout: 12_000 });
+  const seconds = await note(page).evaluate(el => {
+    const [fade] = el.getAnimations();
+    const { endTime } = fade.effect.getComputedTiming();
+    fade.finish();
+    return endTime / 1000;
+  });
+  expect(seconds).toBeLessThan(12);
+  await expect(note(page)).toHaveCount(0);
 });
 
 test('an iPad is not told to change browser', async ({ page }) => {

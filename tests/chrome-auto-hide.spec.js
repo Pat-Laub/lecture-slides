@@ -9,6 +9,7 @@ const hidden = locator => locator.evaluate(el => {
 });
 
 async function open(page, path) {
+  await page.clock.install();
   await page.goto(path);
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
   return {
@@ -36,8 +37,9 @@ test('moving the mouse shows them, and they go again when it rests', async ({ pa
   await expect.poll(() => hidden(arrows)).toBe(false);
   await expect.poll(() => hidden(corner)).toBe(false);
 
-  await expect.poll(() => hidden(arrows), { timeout: 5000 }).toBe(true);
-  await expect.poll(() => hidden(corner), { timeout: 5000 }).toBe(true);
+  await page.clock.fastForward(2000);
+  await expect.poll(() => hidden(arrows), { timeout: 2000 }).toBe(true);
+  await expect.poll(() => hidden(corner), { timeout: 2000 }).toBe(true);
 });
 
 test('they stay up while the mouse rests on them', async ({ page }) => {
@@ -47,7 +49,8 @@ test('they stay up while the mouse rests on them', async ({ page }) => {
   await expect.poll(() => hidden(corner)).toBe(false);
   const box = await corner.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.waitForTimeout(3500);
+  await page.clock.fastForward(3500);
+  await page.waitForTimeout(400);   // the fade
   expect(await hidden(corner)).toBe(false);
 });
 
@@ -63,7 +66,8 @@ test.describe('on a touch screen', () => {
 
   test('there is no mouse to wake them, so they stay on show', async ({ page }) => {
     const { arrows, corner } = await open(page, 'auto-hide.html');
-    await page.waitForTimeout(3000);
+    await page.clock.fastForward(3000);
+    await page.waitForTimeout(400);
     expect(await hidden(arrows)).toBe(false);
     expect(await hidden(corner)).toBe(false);
   });
