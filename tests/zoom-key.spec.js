@@ -2,10 +2,10 @@ const { test, expect } = require('@playwright/test');
 
 const zoomed = page => page.evaluate(() => document.documentElement.classList.contains('zoomed'));
 
-// Where the page is heading, whatever the transition has reached.
-const target = page => page.evaluate(() => {
-  const m = new DOMMatrix(document.body.style.transform);
-  return [m.a, m.e, m.f];
+// Where the stage is heading, whatever the transition has reached.
+const target = page => page.locator('.deck-stage').evaluate(stage => {
+  const [x, y = 0] = stage.style.translate.split(' ');  // '0px 0px' reads back as '0px'
+  return [stage.style.scale, x, y].map(parseFloat);
 });
 const MODIFIER = process.platform === 'linux' ? 'Control' : 'Alt';
 
@@ -46,6 +46,18 @@ test.describe('Z zooms at the pointer', () => {
     expect(await target(page)).toEqual([2, 720 - 800, 450 - 600]);
     await click();
     expect(await zoomed(page)).toBe(false);
+  });
+
+  test('nothing beyond the page is ever shown, and what is over the stage stays put', async ({ page }) => {
+    await open(page);
+    await page.mouse.move(5, 5);
+    await page.keyboard.press('z');
+    expect(await target(page)).toEqual([2, 0, 0]);
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
+    expect(await target(page)).toEqual([2, 0, 0]);
+    const box = await page.locator('.deck-overlay').boundingBox();
+    expect(box.width).toBeCloseTo(1440, 0);
+    expect(box.x).toBeCloseTo(0, 0);
   });
 
   test('the arrows pan a magnified slide, and Esc only leaves the zoom', async ({ page }) => {
