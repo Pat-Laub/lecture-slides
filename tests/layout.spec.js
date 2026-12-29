@@ -469,6 +469,17 @@ test('a code block is padded in proportion to its text', async ({ page }) => {
   expect(top).toBeGreaterThanOrEqual(0.3 * fontSize);
 });
 
+test('the copy icon on a code block is readable', async ({ page }) => {
+  await page.goto(DECK + '#/code-slide');
+  await ready(page);
+  await page.locator('#code-slide .code-copy-outer-scaffold').hover();
+  const icon = await page.locator('#code-slide .code-copy-button > .bi').evaluate(icon => {
+    const { width, height, backgroundSize } = getComputedStyle(icon, '::before');
+    return [width, height, backgroundSize].map(parseFloat);
+  });
+  expect(Math.min(...icon)).toBeGreaterThanOrEqual(16);
+});
+
 test('the progress bar is scaled with the authored canvas', async ({ page }) => {
   await page.goto(DECK);
   await ready(page);
