@@ -282,6 +282,7 @@ document.addEventListener('load', function (e) {
   }, true);
   window.addEventListener('keydown', function (e) {
     if (view === WHOLE || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.isContentEditable || e.target.matches('textarea, input:not([type=range])')) return;
     var pan = pans[e.key], step = (e.shiftKey ? 0.09 : 0.03) * view.z;
     if (pan) show({ x: view.x - pan[0] * step * innerWidth, y: view.y - pan[1] * step * innerHeight, z: view.z }, 0.12);
     else if (e.key === 'Escape') show(WHOLE, 0.8);
