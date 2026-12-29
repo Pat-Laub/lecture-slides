@@ -148,7 +148,9 @@ and then, if a directory sits beside the deck named after it with the final `.ht
 and the Esc and O keys open a plain scroller of those images rather than
 reveal's overview. No section is transformed, unloaded or touched, and
 `loading="lazy"` leaves the browser decoding only the cards on screen. The
-arrows and h/j/k/l move around it a card at a time, as they do reveal's.
+arrows and h/j/k/l move around it a card at a time, as they do reveal's. With
+annotate's multiplex, every screen following the lecture opens and closes it
+together.
 
     module-1-1.slides.html
     module-1-1.slides.thumbs/
