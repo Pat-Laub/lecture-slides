@@ -12,11 +12,13 @@ jobs:
         os: [macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: quarto-dev/quarto-actions/setup@v2
-      - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          version: 1.11.10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: quarto render
@@ -28,7 +30,7 @@ jobs:
         if: matrix.os == 'macos-latest'
       - run: npx playwright test tests/layout.spec.js tests/overview.spec.js tests/bare-stage.spec.js
         if: matrix.os == 'ubuntu-latest'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report-${{ matrix.os }}
