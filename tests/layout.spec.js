@@ -538,3 +538,23 @@ test('Safari may not enlarge small text', async ({ page, browserName }) => {
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.reveal .slides')).webkitTextSizeAdjust))
     .toBe('100%');
 });
+
+test('the on-screen keyboard leaves the slide its size', async ({ page }) => {
+  await page.goto('index.html');
+  await page.waitForFunction(() => window.Reveal && Reveal.isReady());
+  const width = () => page.locator('.deck-stage').evaluate(el => el.getBoundingClientRect().width);
+  const before = await width();
+  const shrink = () => page.evaluate(() => {
+    Object.defineProperty(visualViewport, 'height', { value: innerHeight / 3, configurable: true });
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await page.evaluate(() => {
+    Reveal.getCurrentSlide().insertAdjacentHTML('beforeend', '<code contenteditable>1 + 1</code>');
+    Reveal.getCurrentSlide().lastElementChild.focus({ preventScroll: true });
+  });
+  await shrink();
+  expect(await width()).toBeCloseTo(before, 0);
+  await page.evaluate(() => document.activeElement.blur());
+  await shrink();
+  expect(await width()).toBeLessThan(before / 2);
+});
