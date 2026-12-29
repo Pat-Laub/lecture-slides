@@ -11,6 +11,6 @@
     "test:ipad": "python3 scripts/ipad_test.py"
   },
   "devDependencies": {
-    "@playwright/test": "^1.55.0"
+    "@playwright/test": "1.66.1"
   }
 }
