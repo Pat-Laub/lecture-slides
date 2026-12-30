@@ -38,6 +38,11 @@ test.describe('the print view', () => {
         .map(f => f.textContent.trim())));
     expect(footers.slice(1)).toEqual([["The deck’s footer"], ["This slide’s own footer."], []]);
   });
+
+  test('pages keep the theme\'s background', async ({ page }) => {
+    await page.addStyleTag({ content: 'html.reveal-print .pdf-page { background: rgb(20, 24, 27); }' });
+    await expect(page.locator('.pdf-page').first()).toHaveCSS('background-color', 'rgb(20, 24, 27)');
+  });
 });
 
 test('the print view draws no scrollbars on scrollable boxes', async ({ page }) => {
