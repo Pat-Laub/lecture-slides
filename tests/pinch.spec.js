@@ -8,8 +8,8 @@ async function open(page) {
   await page.goto('index.html');
   await page.waitForFunction(() => window.Reveal && Reveal.isReady());
   const client = await page.context().newCDPSession(page);
-  page.touch = (type, points = []) => client.send('Input.dispatchTouchEvent', {
-    type, touchPoints: points.map(([x, y], id) => ({ x, y, id }))
+  page.touch = (type, points = [], at = Date.now()) => client.send('Input.dispatchTouchEvent', {
+    type, touchPoints: points.map(([x, y], id) => ({ x, y, id })), timestamp: at / 1000
   });
 }
 
@@ -30,7 +30,9 @@ const zoomed = page => page.evaluate(() => document.documentElement.classList.co
 const box = page => page.locator('.deck-stage').boundingBox();
 const slide = page => page.evaluate(() => Reveal.getIndices().h);
 const OUT = [[[500, 450], [600, 450]], [[400, 450], [700, 450]]];
-const settle = page => page.waitForTimeout(300);
+// Until any zooming has finished.
+const settle = page => page.evaluate(() => Promise.allSettled(document.getAnimations()
+  .filter(animation => animation instanceof CSSTransition).map(animation => animation.finished)));
 
 test('pinching out magnifies what is between the fingers', async ({ page }) => {
   await open(page);
@@ -123,9 +125,16 @@ test('the finger a pinch leaves behind moves the slide', async ({ page }) => {
   expect(before.y - (await box(page)).y).toBeGreaterThan(70);
 });
 
-async function tap(page, x, y) {
-  await page.touch('touchStart', [[x, y]]);
-  await page.touch('touchEnd');
+// Stamped with its own times, so that a busy computer cannot turn two quick
+// taps into two slow ones.
+async function tap(page, x, y, at = Date.now()) {
+  await page.touch('touchStart', [[x, y]], at);
+  await page.touch('touchEnd', [], at + 50);
+  return at;
+}
+
+async function doubleTap(page, [x, y], [x2, y2] = [x, y]) {
+  await tap(page, x2, y2, await tap(page, x, y) + 150);
 }
 
 test('a double tap shows the whole slide again, and one tap does not', async ({ page }) => {
@@ -135,12 +144,10 @@ test('a double tap shows the whole slide again, and one tap does not', async ({ 
   await page.waitForTimeout(700);
   await tap(page, 600, 450);
   await page.waitForTimeout(700);
-  await tap(page, 300, 450);
-  await tap(page, 900, 450);
+  await doubleTap(page, [300, 450], [900, 450]);
   expect(await zoomed(page)).toBe(true);
   await page.waitForTimeout(700);
-  await tap(page, 600, 450);
-  await tap(page, 605, 452);
+  await doubleTap(page, [600, 450], [605, 452]);
   expect(await zoomed(page)).toBe(false);
   await settle(page);
   expect((await box(page)).width).toBeCloseTo(1248, 0);
@@ -151,10 +158,10 @@ test('a double tap on a whole slide magnifies the spot, as Z does there', async 
   await open(page);
   await page.mouse.move(400, 350);
   await page.keyboard.press('z');
-  await page.waitForTimeout(900);
+  await settle(page);
   const z = await box(page);
   await page.keyboard.press('z');
-  await page.waitForTimeout(900);
+  await settle(page);
   await page.mouse.move(900, 700);
 
   await tap(page, 400, 350);
@@ -162,16 +169,14 @@ test('a double tap on a whole slide magnifies the spot, as Z does there', async 
   await tap(page, 400, 350);
   expect(await zoomed(page), 'one tap magnified it').toBe(false);
   await page.waitForTimeout(700);
-  await tap(page, 400, 350);
-  await tap(page, 400, 350);
+  await doubleTap(page, [400, 350]);
   expect(await zoomed(page)).toBe(true);
-  await page.waitForTimeout(400);
+  await settle(page);
   expect(await box(page)).toEqual(z);
   expect(await slide(page)).toBe(0);
 
   await page.waitForTimeout(200);
-  await tap(page, 600, 450);
-  await tap(page, 600, 450);
+  await doubleTap(page, [600, 450]);
   expect(await zoomed(page)).toBe(false);
 });
 
@@ -185,18 +190,18 @@ test('a double tap on what a tap opens for typing closes it and zooms', async ({
     Reveal.getCurrentSlide().append(code);
   });
   const typing = () => page.evaluate(() => document.activeElement.isContentEditable);
-  await tap(page, 600, 450);
+  let first = await tap(page, 600, 450);
   await expect.poll(typing).toBe(true);
-  await tap(page, 600, 450);
+  await tap(page, 600, 450, first + 150);
   await expect.poll(typing).toBe(false);
   expect(await zoomed(page)).toBe(true);
   await page.keyboard.press('z');
-  await page.waitForTimeout(900);
+  await settle(page);
 
   await gesture(page, ...OUT);
-  await tap(page, 600, 450);
+  first = await tap(page, 600, 450);
   await expect.poll(typing).toBe(true);
-  await tap(page, 600, 450);
+  await tap(page, 600, 450, first + 150);
   await expect.poll(typing).toBe(false);
   expect(await zoomed(page)).toBe(false);
 
@@ -206,8 +211,7 @@ test('a double tap on what a tap opens for typing closes it and zooms', async ({
   await tap(page, 600, 450);
   await expect.poll(typing).toBe(true);
   await page.waitForTimeout(700);
-  await tap(page, 600, 450);
-  await tap(page, 600, 450);
+  await doubleTap(page, [600, 450]);
   expect(await typing()).toBe(true);
   expect(await zoomed(page)).toBe(true);
 });
@@ -219,12 +223,13 @@ test('the keyboard waits until a second tap would be too late', async ({ page })
     const code = document.createElement('code');
     code.style.cssText = 'position: absolute; inset: 0; z-index: 99';
     code.onclick = () => { code.contentEditable = true; code.focus(); };
+    window.modes = [];
+    new MutationObserver(() => modes.push(code.inputMode)).observe(code, { attributeFilter: ['inputmode'] });
     Reveal.getCurrentSlide().append(code);
   });
-  const typing = () => page.evaluate(() => document.activeElement.isContentEditable && document.activeElement.inputMode);
   await tap(page, 600, 450);
-  await expect.poll(typing).toBe('none');
-  await expect.poll(typing).toBe('');
+  await expect.poll(() => page.evaluate(() => modes)).toEqual(['none', '']);
+  expect(await page.evaluate(() => document.activeElement.isContentEditable)).toBe(true);
 });
 
 test('a double tap on a button is two presses of it', async ({ page }) => {
@@ -236,13 +241,11 @@ test('a double tap on a button is two presses of it', async ({ page }) => {
     Reveal.getCurrentSlide().append(button);
   });
   const presses = () => page.evaluate(() => window.presses);
-  await tap(page, 600, 450);
-  await tap(page, 600, 450);
+  await doubleTap(page, [600, 450]);
   await expect.poll(presses).toBe(2);
   expect(await zoomed(page)).toBe(false);
   await gesture(page, ...OUT);
-  await tap(page, 600, 450);
-  await tap(page, 600, 450);
+  await doubleTap(page, [600, 450]);
   await expect.poll(presses).toBe(4);
   expect(await zoomed(page)).toBe(true);
 });
@@ -251,13 +254,11 @@ test('a double tap on a video magnifies it, unless it has controls', async ({ pa
   await open(page);
   await page.evaluate(() => Reveal.getCurrentSlide().insertAdjacentHTML('beforeend',
     '<video controls style="position: absolute; inset: 0; width: 100%; height: 100%; z-index: 99"></video>'));
-  await tap(page, 600, 450);
-  await tap(page, 600, 450);
+  await doubleTap(page, [600, 450]);
   expect(await zoomed(page)).toBe(false);
   await page.waitForTimeout(700);
   await page.locator('video').evaluate(el => { el.controls = false; });
-  await tap(page, 600, 450);
-  await tap(page, 600, 450);
+  await doubleTap(page, [600, 450]);
   expect(await zoomed(page)).toBe(true);
 });
 
@@ -309,7 +310,7 @@ test('a control that is dragged on keeps its touches', async ({ page }) => {
 
   await page.mouse.move(600, 450);
   await page.keyboard.press('z');
-  await page.waitForTimeout(900);
+  await settle(page);
   const before = await box(page);
   await page.evaluate(() => {
     Reveal.getCurrentSlide().addEventListener('pointermove', () => { window.dragged = true; });
