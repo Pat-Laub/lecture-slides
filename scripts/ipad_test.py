@@ -8,10 +8,11 @@ against the fit transform on every desktop engine while iOS scaled the layout
 boxes without scaling the type, so the deck filled the screen with glyphs at a
 third of their authored size and every desktop test still passed.
 
-Needs Xcode's iOS Simulator. Run it after touching the stage transform, the
-canvas size, or the root font size: `npm run test:ipad`. It lives here rather
-than in a course repo because the stage is what it tests, so every deck built
-on the extension is covered by it rather than only the one it was written for.
+Uses an iPad already in Xcode's iOS Simulator, and never makes one. Run it after
+touching the stage transform, the canvas size, or the root font size:
+`npm run test:ipad`. It lives here rather than in a course repo because the stage
+is what it tests, so every deck built on the extension is covered by it rather
+than only the one it was written for.
 """
 
 import json
@@ -28,8 +29,6 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = "http://127.0.0.1:4175"
 DECK = "/docs/index.html"
 SLIDE = "#/wide-prose"
-DEVICE_NAME = "lecture-slides-iPad"
-DEVICE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-8GB"
 
 # The authored canvas, from lecture-slides.scss and the extension's format.
 STAGE = [1248, 702]
@@ -41,16 +40,15 @@ def sh(*args, check=True):
     return subprocess.run(args, capture_output=True, text=True, check=check).stdout
 
 
-def device_udid():
-    listing = sh("xcrun", "simctl", "list", "devices")
-    for line in listing.splitlines():
-        if DEVICE_NAME in line:
-            match = re.search(r"\(([0-9A-F-]{36})\)", line)
-            if match:
-                return match.group(1), "Booted" in line
-    print(f"Creating simulator {DEVICE_NAME}…")
-    out = sh("xcrun", "simctl", "create", DEVICE_NAME, DEVICE_TYPE)
-    return out.strip().splitlines()[-1].strip(), False
+def find_ipad():
+    """A booted iPad if there is one, or else the last on the newest iOS."""
+    runtimes = json.loads(sh("xcrun", "simctl", "list", "devices", "available", "--json"))["devices"]
+    version = lambda runtime: [int(n) for n in re.findall(r"\d+", runtime)]
+    ipads = [device for runtime in sorted(runtimes, key=version)
+             for device in runtimes[runtime] if device["name"].startswith("iPad")]
+    if not ipads:
+        sys.exit("FAIL: there is no iPad simulator; add one in Xcode")
+    return next((device for device in ipads if device["state"] == "Booted"), ipads[-1])
 
 
 def server_running():
@@ -61,7 +59,7 @@ def server_running():
         return False
 
 
-def collect(nonce, timeout=90):
+def collect(nonce, timeout=30):
     deadline = time.time() + timeout
     while time.time() < deadline:
         try:
@@ -77,6 +75,8 @@ def collect(nonce, timeout=90):
 
 
 def main():
+    ipad = find_ipad()
+    udid, booted = ipad["udid"], ipad["state"] == "Booted"
     server = None
     if not server_running():
         print("Starting the static server…")
@@ -92,18 +92,19 @@ def main():
             return 1
 
     try:
-        udid, booted = device_udid()
         if not booted:
-            print(f"Booting {DEVICE_NAME}…")
-            sh("xcrun", "simctl", "boot", udid, check=False)
-            time.sleep(30)
+            print(f"Booting {ipad['name']}…")
+            sh("xcrun", "simctl", "bootstatus", udid, "-b")
 
         nonce = uuid.uuid4().hex
         url = f"{BASE}{DECK}?probe={nonce}{SLIDE}"
         print(f"Loading {DECK} in the simulator…")
-        sh("xcrun", "simctl", "openurl", udid, url)
-
-        measured = collect(nonce)
+        # Safari can drop the address if this is its first launch since booting.
+        for _ in range(3):
+            sh("xcrun", "simctl", "openurl", udid, url)
+            measured = collect(nonce)
+            if measured:
+                break
         shot = ROOT / "test-results" / "ipad.png"
         shot.parent.mkdir(exist_ok=True)
         sh("xcrun", "simctl", "io", udid, "screenshot", str(shot), check=False)
@@ -148,6 +149,8 @@ def main():
     finally:
         if server:
             server.terminate()
+        if not booted:
+            sh("xcrun", "simctl", "shutdown", udid, check=False)
 
 
 if __name__ == "__main__":
