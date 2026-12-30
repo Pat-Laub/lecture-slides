@@ -179,6 +179,14 @@ test.describe('slide overview', () => {
     }
   });
 
+  // Thinner than a pixel, some of its sides are drawn faintly or not at all.
+  test('the current card has a ring wide enough to show on every side', async ({ page }) => {
+    await openOverview(page, { width: 1024, height: 768 });
+    const ring = await page.evaluate(() =>
+      parseFloat(getComputedStyle(Reveal.getCurrentSlide(), '::before').outlineWidth) * slideUnit());
+    expect(ring).toBeGreaterThan(1.5);
+  });
+
   test('yellow artwork stays correctly proportioned and inside every preview', async ({ page }) => {
     await openOverview(page, { width: 1440, height: 900 });
     const geometry = await page.locator('.reveal.overview .slides section:not(.stack)').evaluateAll(slides =>
